@@ -30,4 +30,40 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Visit Light
+    |--------------------------------------------------------------------------
+    |
+    | Login memakai API user yang sama dengan modul AO. Customer juga diambil
+    | dari Customer API yang sama, sehingga tidak perlu duplikasi data master.
+    |
+    */
+
+    'user_api' => [
+        'url' => env('USER_API_URL'),
+        'key' => env('AGENDA_TOKEN'),
+        'timeout' => (int) env('USER_API_TIMEOUT', 5),
+        'connect_timeout' => (int) env('USER_API_CONNECT_TIMEOUT', 3),
+        'cache_ttl' => (int) env('USER_API_CACHE_TTL', 30),
+    ],
+
+    'customer_api' => [
+        'base_url' => env('CUSTOMER_API_BASE_URL', 'https://lssoft88.xyz/api'),
+        'key' => env('CUSTOMER_API_PASSWORD'),
+    ],
+
+    'module_sso' => [
+        // Harus sama persis dengan MODULE_SSO_KEY di .env portal ppi-dist.
+        'key' => env('MODULE_SSO_KEY', ''),
+        'previous_key' => env('MODULE_SSO_PREVIOUS_KEY', ''),
+        'leeway' => (int) env('MODULE_SSO_LEEWAY', 60),
+        'module' => env('MODULE_SSO_CODE', 'VST'),
+    ],
+
+    'visit_light' => [
+        // URL publik folder public Visit Light, dipakai AO untuk membuka foto.
+        'public_url' => env('VISIT_LIGHT_URL', 'http://localhost/visit_sales/public'),
+    ],
+
 ];

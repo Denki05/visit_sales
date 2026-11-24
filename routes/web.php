@@ -1,20 +1,43 @@
 <?php
 
+/*
+|--------------------------------------------------------------------------
+| Route Visit Light
+|--------------------------------------------------------------------------
+|
+| Login memakai API user AO (tanpa guard Eloquent). Semua halaman yang
+| memuat data kunjungan dilindungi middleware auth.user.
+|
+*/
+
 Route::get('/', function () {
-    return redirect('/login');
+    return session()->has('username')
+        ? redirect()->route('home')
+        : redirect()->route('login');
 });
 
 Route::get('/login', 'Auth\LoginController@showLogin')->name('login');
-Route::post('/login', 'Auth\LoginController@login');
-Route::post('/logout', 'Auth\LoginController@logout'); // ubah ke POST
+Route::post('/login', 'Auth\LoginController@login')
+    ->middleware('throttle:10,1')
+    ->name('login.submit');
+Route::post('/logout', 'Auth\LoginController@logout')->name('logout');
 
-Route::group(['middleware' => 'auth:superuser'], function () {
+// Login otomatis dari portal ppi-dist (kode modul VST).
+Route::get('/module-sso', 'Auth\ModuleSsoController@login')
+    ->middleware('throttle:30,1')
+    ->name('module.sso');
 
-    Route::get('/prospect', 'Sales\ProspectController@index');
-    Route::get('/prospect/create', 'Sales\ProspectController@create');
-    Route::post('/prospect/store', 'Sales\ProspectController@store');
+Route::middleware(['auth.user'])->group(function () {
+    Route::get('/home', 'HomeController@index')->name('home');
 
-    // PROFILE
-    Route::get('/profile', 'Sales\ProfileController@index');
-    Route::post('/logout', 'Auth\LoginController@logout');
+    Route::get('/visit', 'VisitController@index')->name('visit.index');
+    Route::get('/visit/create', 'VisitController@create')->name('visit.create');
+    Route::get('/visit/form', 'VisitController@form')->name('visit.form');
+    Route::get('/visit/manual', 'VisitController@manual')->name('visit.manual');
+    Route::post('/visit', 'VisitController@store')->name('visit.store');
+    Route::get('/visit/{id}', 'VisitController@show')->name('visit.show')->where('id', '[0-9]+');
+    Route::delete('/visit/{id}', 'VisitController@cancel')->name('visit.cancel')->where('id', '[0-9]+');
+
+    Route::get('/customers/search', 'CustomerController@search')->name('customers.search');
+    Route::get('/wilayah/{level}/{parent?}', 'WilayahController@index')->name('wilayah');
 });

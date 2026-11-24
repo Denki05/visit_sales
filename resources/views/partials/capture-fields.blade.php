@@ -1,0 +1,474 @@
+@php
+    $oldNote = old('note');
+@endphp
+
+<div class="field">
+    <label>Foto kunjungan <span class="muted" style="font-weight:500">(1–3 foto)</span></label>
+
+    <input type="file" id="photoInput" name="photos[]" accept="image/*" multiple style="display:none">
+    <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none">
+    <input type="file" id="galleryInput" accept="image/*" multiple style="display:none">
+
+    <div class="photo-grid" id="photoGrid">
+        <button type="button" class="photo-add" id="photoAdd">
+            <i class="bi bi-camera"></i>
+            Ambil Foto
+        </button>
+    </div>
+
+    <button type="button" class="btn btn-ghost" id="galleryBtn"
+            style="margin-top:8px;padding:11px;font-size:14px">
+        <i class="bi bi-images"></i> Pilih dari Galeri
+    </button>
+
+    <p class="tiny muted" style="margin:7px 0 0">Tombol <b>Ambil Foto</b> membuka kamera (foto langsung). Foto otomatis dikompres maks 2 MB dan diberi watermark waktu &amp; lokasi.</p>
+    <p class="tiny" id="photoStatus" style="margin:6px 0 0;display:none"></p>
+</div>
+
+<div class="field">
+    <label for="note">Keterangan singkat <span class="muted" style="font-weight:500">(opsional)</span></label>
+    <textarea class="input" name="note" id="note" rows="3" maxlength="500"
+              placeholder="Contoh: Toko buka, PIC ada. Minta kirim brosur dan cek harga kemasan 1 kg."
+              style="min-height:96px;resize:vertical">{{ $oldNote }}</textarea>
+    <div class="tiny muted" style="text-align:right;margin-top:5px"><span id="noteCount">{{ strlen((string) $oldNote) }}</span> / 500</div>
+</div>
+
+<input type="hidden" name="gps_latitude" id="gpsLat" value="{{ old('gps_latitude') }}">
+<input type="hidden" name="gps_longitude" id="gpsLng" value="{{ old('gps_longitude') }}">
+<input type="hidden" name="gps_accuracy" id="gpsAcc" value="{{ old('gps_accuracy') }}">
+
+<div class="field" style="margin-top:14px">
+    <label for="gpsEnable" style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;margin:0">
+        <input type="checkbox" id="gpsEnable"
+               style="width:18px;height:18px;margin:2px 0 0;accent-color:var(--cyan);flex:0 0 18px">
+        <span>
+            <span style="display:block;font-size:13px;font-weight:700;color:#334155">Tandai lokasi kunjungan</span>
+            <span class="tiny muted" style="display:block;margin-top:3px;font-weight:500">Opsional. Centang saat berada di lokasi; biarkan kosong bila form diisi lebih dulu.</span>
+        </span>
+    </label>
+</div>
+
+<div class="gps pending" id="gpsBox" style="display:none">
+    <i class="bi bi-geo-alt ic"></i>
+    <div style="flex:1">
+        <div class="t" id="gpsTitle">Mengambil lokasi...</div>
+        <div class="s" id="gpsSub">Izinkan akses lokasi untuk menandai titik kunjungan.</div>
+    </div>
+    <i class="bi bi-arrow-repeat" id="gpsSpin" style="color:#94a3b8"></i>
+</div>
+
+@push('scripts')
+<script>
+(function () {
+    var MAX_FILES = 3;
+    var MAX_BYTES = 2 * 1024 * 1024;
+
+    var input = document.getElementById('photoInput');
+    var cameraInput = document.getElementById('cameraInput');
+    var galleryInput = document.getElementById('galleryInput');
+    var grid = document.getElementById('photoGrid');
+    var addBtn = document.getElementById('photoAdd');
+    var galleryBtn = document.getElementById('galleryBtn');
+    var status = document.getElementById('photoStatus');
+    var note = document.getElementById('note');
+    var counter = document.getElementById('noteCount');
+    var files = [];
+    var busy = false;
+    var canRebuild = (function () {
+        try { new DataTransfer(); return true; } catch (e) { return false; }
+    })();
+
+    function setStatus(message, isError) {
+        if (!message) {
+            status.style.display = 'none';
+            status.textContent = '';
+            return;
+        }
+        status.style.display = 'block';
+        status.style.color = isError ? '#b91c1c' : '#475569';
+        status.textContent = message;
+    }
+
+    function sync() {
+        if (!canRebuild) return;
+        var dt = new DataTransfer();
+        files.forEach(function (f) { dt.items.add(f); });
+        input.files = dt.files;
+    }
+
+    function render() {
+        Array.prototype.slice.call(grid.querySelectorAll('.slot')).forEach(function (n) { n.remove(); });
+
+        files.forEach(function (file, index) {
+            var slot = document.createElement('div');
+            slot.className = 'photo-slot slot';
+
+            var img = document.createElement('img');
+            img.src = URL.createObjectURL(file);
+            img.alt = 'Foto ' + (index + 1);
+            slot.appendChild(img);
+
+            var del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'photo-del';
+            del.innerHTML = '<i class="bi bi-x"></i>';
+            del.addEventListener('click', function () {
+                files.splice(index, 1);
+                sync();
+                render();
+                setStatus('');
+            });
+            slot.appendChild(del);
+            grid.insertBefore(slot, addBtn);
+        });
+
+        addBtn.style.display = files.length >= MAX_FILES ? 'none' : 'flex';
+        if (galleryBtn) {
+            galleryBtn.style.display = files.length >= MAX_FILES ? 'none' : 'flex';
+        }
+    }
+
+    function loadImage(file) {
+        return new Promise(function (resolve, reject) {
+            var url = URL.createObjectURL(file);
+            var img = new Image();
+            img.onload = function () { URL.revokeObjectURL(url); resolve(img); };
+            img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('Foto tidak bisa dibaca.')); };
+            img.src = url;
+        });
+    }
+
+    function toBlob(canvas, quality) {
+        return new Promise(function (resolve) {
+            canvas.toBlob(function (blob) { resolve(blob); }, 'image/jpeg', quality);
+        });
+    }
+
+    // Kompres bertahap: turunkan kualitas dulu, lalu dimensi, sampai <= 2 MB.
+    async function compress(file) {
+        if (file.size <= MAX_BYTES && /^image\/jpe?g$/i.test(file.type)) {
+            return file;
+        }
+
+        var img;
+        try { img = await loadImage(file); } catch (e) { return null; }
+
+        var maxSide = 1600;
+        var quality = 0.82;
+        var name = (file.name || 'foto').replace(/\.[^.]+$/, '') + '.jpg';
+
+        for (var attempt = 0; attempt < 7; attempt++) {
+            var scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+            var w = Math.max(1, Math.round(img.width * scale));
+            var h = Math.max(1, Math.round(img.height * scale));
+
+            var canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            var ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+
+            var blob = await toBlob(canvas, quality);
+
+            if (blob && blob.size <= MAX_BYTES) {
+                return new File([blob], name, { type: 'image/jpeg', lastModified: Date.now() });
+            }
+
+            if (attempt < 2) {
+                quality = Math.max(0.45, quality - 0.12);
+            } else {
+                maxSide = Math.max(900, Math.round(maxSide * 0.8));
+                quality = 0.7;
+            }
+        }
+
+        return null;
+    }
+
+    addBtn.addEventListener('click', function () {
+        if (!busy) cameraInput.click();
+    });
+
+    if (galleryBtn) {
+        galleryBtn.addEventListener('click', function () {
+            if (!busy) galleryInput.click();
+        });
+    }
+
+    cameraInput.addEventListener('change', function () {
+        handlePicked(Array.prototype.slice.call(cameraInput.files || []), cameraInput);
+    });
+
+    galleryInput.addEventListener('change', function () {
+        handlePicked(Array.prototype.slice.call(galleryInput.files || []), galleryInput);
+    });
+
+    async function handlePicked(picked, sourceInput) {
+        if (busy) return;
+
+        if (!picked.length) {
+            sourceInput.value = '';
+            return;
+        }
+
+        busy = true;
+        addBtn.innerHTML = '<i class="bi bi-arrow-repeat"></i> Memproses...';
+        if (galleryBtn) {
+            galleryBtn.disabled = true;
+            galleryBtn.innerHTML = '<i class="bi bi-arrow-repeat"></i> Memproses...';
+        }
+        setStatus('Mengompres foto...');
+
+        var rejected = 0;
+
+        for (var i = 0; i < picked.length; i++) {
+            if (files.length >= MAX_FILES) break;
+
+            var file = picked[i];
+            if (!file.type || file.type.indexOf('image/') !== 0) { rejected++; continue; }
+
+            var ready = await compress(file);
+            if (!ready) { rejected++; continue; }
+
+            // Cegah duplikat saat user memilih foto yang sama dua kali.
+            var dup = files.some(function (f) {
+                return f.size === ready.size && f.name === ready.name && f.lastModified === ready.lastModified;
+            });
+            if (!dup) files.push(ready);
+        }
+
+        busy = false;
+        addBtn.innerHTML = '<i class="bi bi-camera"></i> Ambil Foto';
+        if (galleryBtn) {
+            galleryBtn.disabled = false;
+            galleryBtn.innerHTML = '<i class="bi bi-images"></i> Pilih dari Galeri';
+        }
+
+        sourceInput.value = '';
+        sync();
+        render();
+
+        if (!canRebuild) {
+            setStatus('Browser tidak mendukung pemrosesan foto. Gunakan Chrome/Safari versi terbaru.', true);
+        } else if (rejected > 0) {
+            setStatus(rejected + ' foto dilewati (bukan gambar atau tetap > 2 MB setelah dikompres).', true);
+        } else {
+            setStatus('');
+        }
+    }
+
+    note.addEventListener('input', function () {
+        counter.textContent = note.value.length;
+    });
+
+    // Tandai lokasi (opsional): GPS hanya diminta saat checkbox dicentang,
+    // jadi form boleh diisi sebelum tiba di lokasi kunjungan.
+    var gpsToggle = document.getElementById('gpsEnable');
+    var lat = document.getElementById('gpsLat');
+    var lng = document.getElementById('gpsLng');
+    var acc = document.getElementById('gpsAcc');
+    var box = document.getElementById('gpsBox');
+    var title = document.getElementById('gpsTitle');
+    var sub = document.getElementById('gpsSub');
+    var spin = document.getElementById('gpsSpin');
+    var gpsBusy = false;
+
+    function gpsPending() {
+        box.style.display = 'flex';
+        box.classList.add('pending');
+        spin.style.display = '';
+        spin.className = 'bi bi-arrow-repeat';
+        spin.style.color = '#94a3b8';
+        title.textContent = 'Mengambil lokasi...';
+        sub.textContent = 'Izinkan akses lokasi untuk menandai titik kunjungan.';
+    }
+
+    function gpsLocked(latitude, longitude, accuracy) {
+        box.style.display = 'flex';
+        box.classList.remove('pending');
+        spin.style.display = '';
+        spin.className = 'bi bi-check-circle-fill';
+        spin.style.color = '#16a34a';
+        title.textContent = 'Lokasi terkunci';
+        sub.textContent = latitude + ', ' + longitude
+            + (accuracy !== '' && accuracy !== null ? ' · akurasi ±' + accuracy + ' m' : '');
+    }
+
+    function gpsFail(message) {
+        box.style.display = 'flex';
+        box.classList.add('pending');
+        spin.style.display = '';
+        spin.className = 'bi bi-exclamation-circle';
+        spin.style.color = '#f59e0b';
+        title.textContent = 'Lokasi tidak aktif';
+        sub.textContent = message;
+    }
+
+    function gpsClear() {
+        lat.value = '';
+        lng.value = '';
+        acc.value = '';
+        box.style.display = 'none';
+        box.classList.add('pending');
+        spin.style.display = '';
+        spin.className = 'bi bi-arrow-repeat';
+        spin.style.color = '#94a3b8';
+    }
+
+    function gpsLocate() {
+        gpsPending();
+
+        if (gpsBusy) return;
+
+        if (!navigator.geolocation) {
+            gpsFail('Perangkat tidak mendukung GPS. Kunjungan tetap bisa disimpan tanpa lokasi.');
+            return;
+        }
+
+        gpsBusy = true;
+
+        navigator.geolocation.getCurrentPosition(function (pos) {
+            gpsBusy = false;
+            if (!gpsToggle.checked) return;
+
+            lat.value = pos.coords.latitude.toFixed(7);
+            lng.value = pos.coords.longitude.toFixed(7);
+            acc.value = Math.round(pos.coords.accuracy);
+            gpsLocked(lat.value, lng.value, acc.value);
+        }, function (err) {
+            gpsBusy = false;
+            if (!gpsToggle.checked) return;
+
+            gpsFail(err && err.code === 1
+                ? 'Akses lokasi ditolak. Kunjungan tetap bisa disimpan tanpa lokasi.'
+                : 'Gagal mengambil lokasi. Kunjungan tetap bisa disimpan tanpa lokasi.');
+        }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+    }
+
+    gpsToggle.addEventListener('change', function () {
+        if (gpsToggle.checked) {
+            gpsLocate();
+        } else {
+            gpsClear();
+        }
+    });
+
+    // Kembali dari validasi gagal: tampilkan koordinat yang sudah terkirim
+    // tanpa meminta GPS ulang.
+    if (lat.value !== '' && lng.value !== '') {
+        gpsToggle.checked = true;
+        gpsLocked(lat.value, lng.value, acc.value);
+    }
+
+    // Simpan lewat fetch: overlay bertahan selama proses dan dialog
+    // "keluar dari situs" hanya muncul bila user memaksa back/refresh.
+    var overlay = document.getElementById('savingOverlay');
+    var saving = false;
+
+    window.addEventListener('beforeunload', function (e) {
+        if (!saving) return '';
+        e.preventDefault();
+        e.returnValue = '';
+        return '';
+    });
+
+    // Kembali dari bfcache: pastikan overlay tidak menempel.
+    window.addEventListener('pageshow', function () {
+        saving = false;
+        if (overlay) {
+            overlay.classList.remove('show');
+            overlay.setAttribute('aria-hidden', 'true');
+        }
+    });
+
+    var form = input.closest('form');
+    if (form) {
+        var submitBtn = form.querySelector('button[type="submit"]');
+        var originalBtn = submitBtn ? submitBtn.innerHTML : '';
+
+        function lockUi(lock) {
+            saving = lock;
+            if (submitBtn) {
+                submitBtn.disabled = lock;
+                submitBtn.innerHTML = lock
+                    ? '<i class="bi bi-arrow-repeat"></i> Menyimpan...'
+                    : originalBtn;
+            }
+            if (overlay) {
+                overlay.classList.toggle('show', lock);
+                overlay.setAttribute('aria-hidden', lock ? 'false' : 'true');
+            }
+        }
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (saving) return;
+
+            if (busy) {
+                setStatus('Tunggu proses foto selesai.', true);
+                return;
+            }
+            var sent = (input.files && input.files.length) || (canRebuild && files.length);
+            if (!sent) {
+                setStatus('Minimal satu foto kunjungan wajib diambil.', true);
+                return;
+            }
+
+            setStatus('');
+            lockUi(true);
+
+            fetch(form.action, {
+                method: (form.method || 'POST').toUpperCase(),
+                body: new FormData(form),
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                credentials: 'same-origin'
+            })
+            .then(function (res) {
+                return res.text().then(function (text) {
+                    var json = null;
+                    try { json = JSON.parse(text); } catch (err) {}
+                    return { ok: res.ok, status: res.status, body: json };
+                });
+            })
+            .then(function (res) {
+                var body = res.body || {};
+
+                if (res.ok && body.success && body.redirect) {
+                    // Lepas dialog sebelum pindah ke halaman detail.
+                    saving = false;
+                    window.location.replace(body.redirect);
+                    return;
+                }
+
+                var firstError = '';
+                if (body.errors) {
+                    Object.keys(body.errors).some(function (key) {
+                        if (body.errors[key] && body.errors[key][0]) {
+                            firstError = body.errors[key][0];
+                            return true;
+                        }
+                        return false;
+                    });
+                }
+
+                lockUi(false);
+                setStatus(
+                    firstError
+                        || body.message
+                        || (res.status === 419
+                            ? 'Sesi habis. Muat ulang halaman lalu coba lagi.'
+                            : 'Gagal menyimpan visit (HTTP ' + res.status + '). Coba lagi.'),
+                    true
+                );
+            })
+            .catch(function () {
+                lockUi(false);
+                setStatus('Koneksi terputus saat menyimpan. Coba lagi.', true);
+            });
+        });
+    }
+})();
+</script>
+@endpush

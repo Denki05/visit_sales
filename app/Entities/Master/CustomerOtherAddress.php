@@ -40,6 +40,7 @@ class CustomerOtherAddress extends Model
         'setting_income_target', 
         'image_npwp', 
         'image_ktp', 
+        'source_data',
         'status', 
         'situation', 
         'status_key'
@@ -80,6 +81,13 @@ class CustomerOtherAddress extends Model
     const FREE_SHIPPING = [
         0 => 'NON FREE',
         1 => 'FREE',
+    ];
+
+    const SOURCE_DATA = [
+        0 => 'NONE',
+        1 => 'VISIT',
+        2 => 'GUESTBOOK',
+        3 => 'ONLINE',
     ];
 
     public function store()
@@ -150,6 +158,11 @@ class CustomerOtherAddress extends Model
     public function free_ongkir()
     {
         return array_search($this->free_shipping, self::FREE_SHIPPING);
+    }
+
+    public function source_data()
+    {
+        return array_search($this->source_data, self::SOURCE_DATA);
     }
 
     public function userHasAccess($user)

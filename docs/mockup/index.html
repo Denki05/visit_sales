@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visit Light — Mockup UI</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+  :root{
+    --cyan:#0891b2; --cyan-dark:#0e7490; --cyan-soft:#e0f2fe;
+    --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
+    --bg:#f1f5f9; --ok:#16a34a; --warn:#d97706;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:36px 20px 60px;
+    font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;
+    background:#0b1220; color:#e2e8f0;
+    -webkit-font-smoothing:antialiased;
+  }
+  .page-head{max-width:1240px;margin:0 auto 34px}
+  .page-head h1{font-size:26px;margin:0 0 8px;letter-spacing:-.3px}
+  .page-head p{margin:0;color:#94a3b8;font-size:14px;line-height:1.6;max-width:760px}
+  .tag{display:inline-flex;align-items:center;gap:6px;background:rgba(8,145,178,.14);
+    color:#67e8f9;border:1px solid rgba(8,145,178,.35);border-radius:999px;
+    padding:4px 12px;font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;margin-bottom:14px}
+  .grid{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:34px;justify-content:center}
+  .phone-wrap{width:360px}
+  .phone-label{font-size:12px;font-weight:700;color:#94a3b8;text-transform:uppercase;
+    letter-spacing:.8px;margin:0 0 10px 6px;display:flex;align-items:center;gap:7px}
+  .phone-label span{width:20px;height:20px;border-radius:50%;background:rgba(8,145,178,.2);
+    color:#67e8f9;display:inline-flex;align-items:center;justify-content:center;font-size:11px}
+  .phone{
+    width:360px;height:740px;border-radius:40px;background:#000;padding:10px;
+    box-shadow:0 30px 60px rgba(0,0,0,.55),0 0 0 1px #1e293b;
+    position:relative;overflow:hidden;
+  }
+  .screen{position:relative;width:100%;height:100%;border-radius:31px;overflow:hidden;
+    background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+  .notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:110px;height:24px;
+    background:#000;border-radius:0 0 16px 16px;z-index:40}
+  .statusbar{height:34px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 20px;font-size:11px;font-weight:700;flex:0 0 34px;color:inherit}
+  .statusbar .right{display:flex;gap:5px;font-size:12px}
+  .appbar{display:flex;align-items:center;gap:10px;padding:8px 16px 12px;flex:0 0 auto}
+  .appbar .back{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;
+    justify-content:center;background:#fff;border:1px solid var(--line);font-size:15px}
+  .appbar h2{font-size:16px;margin:0;font-weight:700;letter-spacing:-.2px}
+  .appbar .sub{font-size:11px;color:var(--muted);margin-top:1px}
+  .content{flex:1;overflow:auto;padding:0 16px 16px}
+  .content::-webkit-scrollbar{display:none}
+
+  /* shared bits */
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:0 1px 2px rgba(15,23,42,.04)}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:6px}
+  .input{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--line);
+    border-radius:12px;padding:13px 14px;font-size:14px;color:#94a3b8}
+  .input i{color:var(--cyan);font-size:16px}
+  .input.filled{color:var(--ink);font-weight:600}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+    border:0;border-radius:14px;padding:15px;font-size:15px;font-weight:700;cursor:pointer;
+    font-family:inherit}
+  .btn-primary{background:var(--cyan);color:#fff;box-shadow:0 8px 18px rgba(8,145,178,.28)}
+  .btn-ghost{background:#fff;color:var(--cyan);border:1.5px solid var(--cyan)}
+  .btn-soft{background:var(--cyan-soft);color:var(--cyan-dark)}
+  .btn-sm{padding:11px 14px;font-size:13px;border-radius:11px;width:auto}
+  .muted{color:var(--muted)}
+  .tiny{font-size:11px}
+
+  /* 1. login */
+  .login-hero{padding:26px 8px 20px;text-align:center}
+  .logo{width:72px;height:72px;border-radius:22px;margin:0 auto 16px;
+    background:linear-gradient(145deg,#0891b2,#0e7490);display:flex;align-items:center;
+    justify-content:center;color:#fff;font-size:34px;box-shadow:0 14px 30px rgba(8,145,178,.35)}
+  .login-hero h3{margin:0 0 6px;font-size:21px;letter-spacing:-.4px}
+  .login-hero p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}
+  .login-body{padding:4px 6px}
+  .login-foot{margin-top:auto;padding:14px 20px 22px;text-align:center;font-size:10.5px;
+    color:#94a3b8;line-height:1.6}
+
+  /* 2. beranda */
+  .greet{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 16px}
+  .greet h3{margin:0;font-size:20px;letter-spacing:-.4px}
+  .greet p{margin:3px 0 0;font-size:12px;color:var(--muted)}
+  .avatar{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#0891b2,#22d3ee);
+    color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+  .stat-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+  .stat{padding:14px;border-radius:14px;background:#fff;border:1px solid var(--line)}
+  .stat .n{font-size:24px;font-weight:800;letter-spacing:-.6px;line-height:1}
+  .stat .l{font-size:11px;color:var(--muted);margin-top:6px;font-weight:600}
+  .stat.a{background:linear-gradient(145deg,#0891b2,#0e7490);border:0;color:#fff}
+  .stat.a .l{color:#bae6fd}
+  .sec-title{display:flex;align-items:center;justify-content:space-between;margin:4px 4px 10px}
+  .sec-title h4{margin:0;font-size:13px;font-weight:800;letter-spacing:.2px}
+  .sec-title a{font-size:11.5px;color:var(--cyan);font-weight:700;text-decoration:none}
+  .visit-item{display:flex;gap:11px;padding:12px;margin-bottom:10px;align-items:center}
+  .v-thumb{width:52px;height:52px;border-radius:12px;flex:0 0 52px;display:flex;
+    align-items:center;justify-content:center;color:#fff;font-size:19px;
+    background:linear-gradient(145deg,#0ea5b7,#155e75)}
+  .v-thumb.g2{background:linear-gradient(145deg,#6366f1,#4338ca)}
+  .v-thumb.g3{background:linear-gradient(145deg,#f59e0b,#b45309)}
+  .v-body{flex:1;min-width:0}
+  .v-body .t{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .v-body .m{font-size:11px;color:var(--muted);margin-top:3px;display:flex;gap:5px;align-items:center}
+  .badge{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:800;
+    border-radius:999px;padding:3px 8px;letter-spacing:.2px;text-transform:uppercase}
+  .b-draft{background:#fef3c7;color:#b45309}
+  .b-sent{background:#dcfce7;color:#15803d}
+  .b-rev{background:#e0f2fe;color:#0369a1}
+  .fab{position:absolute;right:18px;bottom:86px;width:58px;height:58px;border-radius:20px;
+    background:linear-gradient(145deg,#0891b2,#0e7490);color:#fff;display:flex;align-items:center;
+    justify-content:center;font-size:24px;box-shadow:0 14px 28px rgba(8,145,178,.45);z-index:30}
+  .bottomnav{position:absolute;left:0;right:0;bottom:0;height:70px;background:rgba(255,255,255,.96);
+    backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;z-index:25}
+  .bottomnav .item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:3px;font-size:9.5px;font-weight:700;color:#94a3b8}
+  .bottomnav .item i{font-size:19px}
+  .bottomnav .item.on{color:var(--cyan)}
+
+  /* 3. pilih customer */
+  .search{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--line);
+    border-radius:14px;padding:12px 14px;font-size:13.5px;margin-bottom:12px}
+  .search i{color:var(--muted)}
+  .seg{display:flex;gap:4px;background:#e2e8f0;padding:4px;border-radius:12px;margin-bottom:14px}
+  .seg button{flex:1;border:0;background:transparent;padding:9px;border-radius:9px;
+    font-size:12px;font-weight:700;color:#64748b;font-family:inherit;cursor:pointer}
+  .seg button.on{background:#fff;color:var(--cyan);box-shadow:0 1px 3px rgba(15,23,42,.12)}
+  .chips{display:flex;gap:7px;overflow:auto;padding-bottom:12px;margin:0 -2px}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;padding:7px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);
+    font-size:11px;font-weight:700;color:#475569;display:flex;align-items:center;gap:5px}
+  .chip i{font-size:11px;color:var(--cyan)}
+  .cust{display:flex;gap:11px;align-items:center;padding:13px;margin-bottom:9px}
+  .c-ava{width:42px;height:42px;border-radius:12px;flex:0 0 42px;background:var(--cyan-soft);
+    color:var(--cyan-dark);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
+  .c-body{flex:1;min-width:0}
+  .c-body .n{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .c-body .m{font-size:11px;color:var(--muted);margin-top:2px;display:flex;gap:5px;align-items:center}
+  .c-go{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);display:flex;
+    align-items:center;justify-content:center;color:var(--cyan);background:#fff;flex:0 0 30px}
+  .new-cust{margin-top:12px;padding:14px;border:1.5px dashed #cbd5e1;border-radius:14px;
+    display:flex;align-items:center;gap:11px;background:rgba(255,255,255,.55)}
+  .new-cust .ic{width:38px;height:38px;border-radius:11px;background:#fff;color:var(--cyan);
+    display:flex;align-items:center;justify-content:center;font-size:17px;border:1px solid var(--line)}
+  .new-cust .t{font-size:12.5px;font-weight:800}
+  .new-cust .s{font-size:10.5px;color:var(--muted);margin-top:2px}
+
+  /* 4. form visit */
+  .cust-pill{display:flex;gap:11px;align-items:center;padding:12px;margin-bottom:14px;
+    border-left:4px solid var(--cyan)}
+  .photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+  .photo-slot{aspect-ratio:1;border-radius:13px;position:relative;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;color:#fff}
+  .photo-slot img{width:100%;height:100%;object-fit:cover}
+  .ph-1{background:linear-gradient(145deg,#0e7490,#155e75)}
+  .ph-2{background:linear-gradient(145deg,#b45309,#92400e)}
+  .photo-add{aspect-ratio:1;border-radius:13px;border:1.5px dashed #94a3b8;background:#f8fafc;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    color:#64748b;font-size:10px;font-weight:700}
+  .photo-add i{font-size:21px;color:var(--cyan)}
+  .photo-del{position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;
+    background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px}
+  .keterangan{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;
+    min-height:92px;font-size:13px;line-height:1.6;color:#334155}
+  .counter{text-align:right;font-size:10px;color:#94a3b8;margin-top:5px}
+  .gps{display:flex;align-items:center;gap:10px;padding:12px 14px;margin-top:2px;
+    background:#ecfdf5;border:1px solid #bbf7d0;border-radius:13px}
+  .gps i{color:var(--ok);font-size:17px}
+  .gps .t{font-size:11.5px;font-weight:800;color:#166534}
+  .gps .s{font-size:10px;color:#4d7c5f;margin-top:2px}
+  .sticky-save{position:absolute;left:0;right:0;bottom:0;padding:12px 16px 20px;
+    background:linear-gradient(to top,#fff 70%,rgba(255,255,255,0));z-index:26}
+
+  /* 5. sukses */
+  .success-wrap{flex:1;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;text-align:center;padding:0 30px}
+  .success-ring{width:96px;height:96px;border-radius:50%;background:#dcfce7;display:flex;
+    align-items:center;justify-content:center;margin-bottom:22px;position:relative}
+  .success-ring::after{content:'';position:absolute;inset:-10px;border-radius:50%;
+    border:2px dashed #86efac}
+  .success-ring i{font-size:46px;color:var(--ok)}
+  .success-wrap h3{margin:0 0 8px;font-size:21px;letter-spacing:-.4px}
+  .success-wrap p{margin:0 0 24px;font-size:12.5px;color:var(--muted);line-height:1.7}
+  .recap{width:100%;text-align:left;padding:14px;margin-bottom:24px}
+  .recap .row{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:6px 0}
+  .recap .row .k{color:var(--muted)}
+  .recap .row .v{font-weight:700;text-align:right}
+
+  /* 6. customer baru */
+  .notice{display:flex;gap:10px;padding:12px 14px;background:#fffbeb;border:1px solid #fde68a;
+    border-radius:13px;font-size:11.5px;line-height:1.55;color:#92400e;margin-bottom:16px}
+  .notice i{font-size:16px;color:#d97706;flex:0 0 auto;margin-top:1px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+  /* AO desktop */
+  .ao-wrap{max-width:1240px;margin:52px auto 0}
+  .ao-head{margin-bottom:16px}
+  .ao-head h2{font-size:19px;margin:0 0 6px}
+  .ao-head p{margin:0;font-size:13px;color:#94a3b8}
+  .desktop{border-radius:18px;overflow:hidden;border:1px solid #1e293b;
+    box-shadow:0 30px 60px rgba(0,0,0,.5);background:#1a1d24}
+  .d-bar{display:flex;align-items:center;gap:8px;padding:11px 16px;background:#141821;
+    border-bottom:1px solid #252a35}
+  .dot{width:10px;height:10px;border-radius:50%}
+  .d-url{flex:1;margin-left:10px;background:#0f1218;border:1px solid #252a35;border-radius:7px;
+    padding:6px 12px;font-size:11px;color:#8b93a1}
+  .d-body{display:flex;min-height:430px}
+  .d-side{width:190px;background:#141821;border-right:1px solid #252a35;padding:16px 10px;flex:0 0 190px}
+  .d-side .it{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:8px;
+    font-size:12px;color:#8b93a1;margin-bottom:3px}
+  .d-side .it.on{background:rgba(8,145,178,.15);color:#67e8f9;font-weight:700}
+  .d-side .it i{font-size:14px}
+  .d-main{flex:1;padding:20px 22px;color:#e2e8f0;overflow:auto}
+  .d-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .d-title h3{margin:0;font-size:16px}
+  .d-title .hint{font-size:11px;color:#8b93a1;margin-top:4px}
+  .btn-add{background:#0891b2;color:#fff;border:0;border-radius:8px;padding:9px 14px;
+    font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer}
+  .d-table{width:100%;border-collapse:collapse;font-size:12px}
+  .d-table th{text-align:left;padding:9px 10px;font-size:10px;text-transform:uppercase;
+    letter-spacing:.6px;color:#8b93a1;border-bottom:1px solid #252a35;font-weight:700}
+  .d-table td{padding:11px 10px;border-bottom:1px solid #20242e;vertical-align:middle}
+  .d-table tr:hover td{background:rgba(255,255,255,.02)}
+  .src{display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:800;
+    padding:3px 7px;border-radius:999px;background:rgba(8,145,178,.16);color:#67e8f9;
+    border:1px solid rgba(8,145,178,.3);text-transform:uppercase;letter-spacing:.3px}
+  .src.ao{background:rgba(148,163,184,.12);color:#94a3b8;border-color:#334155}
+  .st{font-size:9.5px;font-weight:800;padding:3px 8px;border-radius:999px}
+  .st.d{background:rgba(245,158,11,.15);color:#fbbf24}
+  .st.a{background:rgba(46,204,143,.15);color:#3ddc84}
+  .abtn{display:inline-flex;align-items:center;gap:5px;border:1px solid #3a3f4b;
+    background:#343a46;color:#abb2bf;border-radius:6px;padding:5px 9px;font-size:10.5px;
+    cursor:pointer;font-family:inherit}
+  .abtn.rep{color:#67e8f9;border-color:#155e75}
+  .abtn.send{color:#3ddc84;border-color:#1d4d33}
+
+  .modal-demo{margin-top:18px;display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
+  .m-card{background:#1a1d24;border:1px solid #3a3f4b;border-radius:12px;padding:16px}
+  .m-card h4{margin:0 0 4px;font-size:13px;color:#fff}
+  .m-card .sub{font-size:10.5px;color:#8b93a1;margin-bottom:14px}
+  .m-photos{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px}
+  .m-ph{aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;
+    color:rgba(255,255,255,.85);font-size:20px}
+  .kv{display:flex;justify-content:space-between;gap:12px;font-size:11.5px;padding:6px 0;
+    border-bottom:1px solid #252a35}
+  .kv:last-child{border:0}
+  .kv .k{color:#8b93a1}
+  .kv .v{color:#e2e8f0;font-weight:600;text-align:right}
+  .map{height:120px;border-radius:10px;background:
+    linear-gradient(#0f1b2a,#0f1b2a),repeating-linear-gradient(45deg,#1e3a5f 0 1px,transparent 1px 16px);
+    background-blend-mode:screen;position:relative;overflow:hidden;border:1px solid #252a35;margin-top:10px}
+  .map::before{content:'';position:absolute;left:18%;top:0;bottom:0;width:2px;background:#1e3a5f}
+  .map::after{content:'';position:absolute;top:42%;left:0;right:0;height:2px;background:#1e3a5f}
+  .pin{position:absolute;left:48%;top:38%;width:14px;height:14px;border-radius:50%;
+    background:#0891b2;box-shadow:0 0 0 6px rgba(8,145,178,.22),0 0 20px #0891b2}
+  .modal-actions{display:flex;gap:8px;margin-top:14px}
+  .modal-actions .btn{font-size:11.5px;padding:10px;border-radius:8px}
+
+  .note-footer{max-width:1240px;margin:40px auto 0;background:rgba(8,145,178,.07);
+    border:1px solid rgba(8,145,178,.2);border-radius:14px;padding:16px 18px;
+    font-size:12.5px;color:#94a3b8;line-height:1.7}
+  .note-footer strong{color:#67e8f9}
+  @media(max-width:820px){.modal-demo{grid-template-columns:1fr}.d-side{display:none}}
+</style>
+</head>
+<body>
+
+<div class="page-head">
+  <div class="tag"><i class="bi bi-phone"></i> Mockup Statis</div>
+  <h1>Visit Light — Alur Input Kunjungan Cepat</h1>
+  <p>Pratinjau UI sebelum implementasi. Warna mengikuti AO (cyan), mobile-first, tanpa pilihan jenis kegiatan.
+     Laporan prospek manual muncul di AO → Input Prospek dan diajukan ke MIS dari sana.</p>
+</div>
+
+<div class="grid">
+
+  <!-- 1 LOGIN -->
+  <div class="phone-wrap">
+    <div class="phone-label"><span>1</span> Login</div>
+    <div class="phone"><div class="notch"></div><div class="screen">
+      <div class="statusbar"><span>09:41</span><span class="right"><i class="bi bi-reception-4"></i><i class="bi bi-wifi"></i><i class="bi bi-battery-full"></i></span></div>
+      <div class="content" style="display:flex;flex-direction:column">
+        <div class="login-hero">
+          <div class="logo"><i class="bi bi-geo-alt-fill"></i></div>
+          <h3>Visit Light</h3>
+          <p>Input kunjungan cepat untuk AO.<br>Gunakan akun AO Anda.</p>
+        </div>
+        <div class="login-body">
+          <div class="field">
+            <label>Username</label>
+            <div class="input filled"><i class="bi bi-person"></i> ridwan</div>
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <div class="input"><i class="bi bi-lock"></i> ••••••••••<i class="bi bi-eye" style="margin-left:auto"></i></div>
+          </div>
+          <div style="height:6px"></div>
+          <button class="btn btn-primary"><i class="bi bi-box-arrow-in-right"></i> Masuk</button>
+          <p class="tiny muted" style="text-align:center;margin-top:14px;line-height:1.6">
+            Akun diverifikasi langsung ke server user AO.<br>Tidak perlu daftar akun baru.
+          </p>
+        </div>
+        <div class="login-foot">Modul ini tidak memiliki database user sendiri.<br>Versi 1.0</div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- 2 BERANDA -->
+  <div class="phone-wrap">
+    <div class="phone-label"><span>2</span> Beranda</div>
+    <div class="phone"><div class="notch"></div><div class="screen">
+      <div class="statusbar"><span>09:41</span><span class="right"><i class="bi bi-reception-4"></i><i class="bi bi-wifi"></i><i class="bi bi-battery-full"></i></span></div>
+      <div class="content">
+        <div class="greet">
+          <div><h3>Halo, Ridwan</h3><p>Rabu, 19 November 2026</p></div>
+          <div class="avatar">R</div>
+        </div>
+        <div class="stat-row">
+          <div class="stat a"><div class="n">3</div><div class="l">Visit hari ini</div></div>
+          <div class="stat"><div class="n">12</div><div class="l">Visit bulan ini</div></div>
+        </div>
+        <div class="sec-title"><h4>Visit terakhir</h4><a href="#">Lihat semua</a></div>
+
+        <div class="card visit-item">
+          <div class="v-thumb"><i class="bi bi-shop"></i></div>
+          <div class="v-body">
+            <div class="t">Toko Sumber Rejeki</div>
+            <div class="m"><i class="bi bi-geo"></i> Surabaya · 08:24</div>
+          </div>
+          <span class="badge b-sent">Tersimpan</span>
+        </div>
+
+        <div class="card visit-item">
+          <div class="v-thumb g2"><i class="bi bi-shop-window"></i></div>
+          <div class="v-body">
+            <div class="t">UD Makmur Jaya</div>
+            <div class="m"><i class="bi bi-geo"></i> Sidoarjo · Kemarin</div>
+          </div>
+          <span class="badge b-draft">Draft</span>
+        </div>
+
+        <div class="card visit-item">
+          <div class="v-thumb g3"><i class="bi bi-store"></i></div>
+          <div class="v-body">
+            <div class="t">Apotek Sehat Selalu</div>
+            <div class="m"><i class="bi bi-geo"></i> Gresik · 17 Nov</div>
+          </div>
+          <span class="badge b-rev">Diajukan</span>
+        </div>
+      </div>
+      <div class="fab"><i class="bi bi-plus-lg"></i></div>
+      <div class="bottomnav">
+        <div class="item on"><i class="bi bi-house-door-fill"></i>Beranda</div>
+        <div class="item"><i class="bi bi-geo-alt"></i>Visit</div>
+        <div class="item"><i class="bi bi-person"></i>Profil</div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- 3 PILIH CUSTOMER -->
+  <div class="phone-wrap">
+    <div class="phone-label"><span>3</span> Pilih Customer</div>
+    <div class="phone"><div class="notch"></div><div class="screen">
+      <div class="statusbar"><span>09:41</span><span class="right"><i class="bi bi-reception-4"></i><i class="bi bi-wifi"></i><i class="bi bi-battery-full"></i></span></div>
+      <div class="appbar">
+        <div class="back"><i class="bi bi-arrow-left"></i></div>
+        <div><h2>Pilih Customer</h2><div class="sub">Jenis kegiatan: Visit</div></div>
+      </div>
+      <div class="content">
+        <div class="search"><i class="bi bi-search"></i> Cari nama toko atau kota...</div>
+        <div class="seg">
+          <button class="on">Existing</button>
+          <button>Prospek</button>
+        </div>
+        <div class="chips">
+          <div class="chip"><i class="bi bi-clock-history"></i> Terakhir</div>
+          <div class="chip"><i class="bi bi-geo"></i> Surabaya</div>
+          <div class="chip"><i class="bi bi-star"></i> Favorit</div>
+        </div>
+
+        <div class="card cust">
+          <div class="c-ava">SR</div>
+          <div class="c-body">
+            <div class="n">Toko Sumber Rejeki</div>
+            <div class="m"><i class="bi bi-geo"></i> Surabaya · EXISTING</div>
+          </div>
+          <div class="c-go"><i class="bi bi-chevron-right"></i></div>
+        </div>
+        <div class="card cust">
+          <div class="c-ava">MJ</div>
+          <div class="c-body">
+            <div class="n">UD Makmur Jaya</div>
+            <div class="m"><i class="bi bi-geo"></i> Sidoarjo · EXISTING</div>
+          </div>
+          <div class="c-go"><i class="bi bi-chevron-right"></i></div>
+        </div>
+        <div class="card cust">
+          <div class="c-ava">AS</div>
+          <div class="c-body">
+            <div class="n">Apotek Sehat Selalu</div>
+            <div class="m"><i class="bi bi-geo"></i> Gresik · EXISTING</div>
+          </div>
+          <div class="c-go"><i class="bi bi-chevron-right"></i></div>
+        </div>
+
+        <div class="new-cust">
+          <div class="ic"><i class="bi bi-shop"></i></div>
+          <div style="flex:1">
+            <div class="t">Customer belum terdaftar</div>
+            <div class="s">Input cepat, tersimpan sebagai prospek AO</div>
+          </div>
+          <i class="bi bi-chevron-right muted"></i>
+        </div>
+        <p class="tiny muted" style="text-align:center;margin:14px 0 8px">
+          Data customer diambil dari server yang sama dengan AO.
+        </p>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- 4 FORM VISIT -->
+  <div class="phone-wrap">
+    <div class="phone-label"><span>4</span> Foto &amp; Keterangan</div>
+    <div class="phone"><div class="notch"></div><div class="screen">
+      <div class="statusbar"><span>09:41</span><span class="right"><i class="bi bi-reception-4"></i><i class="bi bi-wifi"></i><i class="bi bi-battery-full"></i></span></div>
+      <div class="appbar">
+        <div class="back"><i class="bi bi-arrow-left"></i></div>
+        <div><h2>Visit Baru</h2><div class="sub">Langkah 2 dari 2</div></div>
+      </div>
+      <div class="content" style="padding-bottom:92px">
+        <div class="card cust-pill">
+          <div class="c-ava">SR</div>
+          <div class="c-body">
+            <div class="n">Toko Sumber Rejeki</div>
+            <div class="m"><i class="bi bi-geo"></i> Surabaya · 37.1</div>
+          </div>
+          <span class="badge b-rev">Visit</span>
+        </div>
+
+        <div class="field">
+          <label>Foto kunjungan <span class="muted" style="font-weight:500">(1–3 foto)</span></label>
+          <div class="photo-grid">
+            <div class="photo-slot ph-1">
+              <i class="bi bi-image" style="font-size:24px;opacity:.55"></i>
+              <div class="photo-del"><i class="bi bi-x"></i></div>
+            </div>
+            <div class="photo-slot ph-2">
+              <i class="bi bi-image" style="font-size:24px;opacity:.55"></i>
+              <div class="photo-del"><i class="bi bi-x"></i></div>
+            </div>
+            <div class="photo-add"><i class="bi bi-camera"></i> Tambah</div>
+          </div>
+          <p class="tiny muted" style="margin:6px 0 0">Foto otomatis diberi watermark waktu &amp; lokasi.</p>
+        </div>
+
+        <div class="field">
+          <label>Keterangan singkat</label>
+          <div class="keterangan">Toko buka, PIC ada. Minta kirim brosur dan cek harga kemasan 1 kg.</div>
+          <div class="counter">75 / 500</div>
+        </div>
+
+        <div class="gps">
+          <i class="bi bi-geo-alt-fill"></i>
+          <div>
+            <div class="t">Lokasi terkunci</div>
+            <div class="s">-7.257472, 112.752090 · akurasi ±8 m</div>
+          </div>
+          <i class="bi bi-check-circle-fill" style="margin-left:auto;color:#16a34a"></i>
+        </div>
+      </div>
+      <div class="sticky-save">
+        <button class="btn btn-primary"><i class="bi bi-cloud-arrow-up"></i> Simpan Visit</button>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- 5 SUKSES -->
+  <div class="phone-wrap">
+    <div class="phone-label"><span>5</span> Berhasil Disimpan</div>
+    <div class="phone"><div class="notch"></div><div class="screen">
+      <div class="statusbar"><span>09:41</span><span class="right"><i class="bi bi-reception-4"></i><i class="bi bi-wifi"></i><i class="bi bi-battery-full"></i></span></div>
+      <div class="content" style="display:flex">
+        <div class="success-wrap">
+          <div class="success-ring"><i class="bi bi-check-lg"></i></div>
+          <h3>Visit tersimpan</h3>
+          <p>Kunjungan ke <strong>Toko Sumber Rejeki</strong><br>berhasil dicatat.</p>
+          <div class="card recap">
+            <div class="row"><span class="k">Kegiatan</span><span class="v">Visit</span></div>
+            <div class="row"><span class="k">Waktu</span><span class="v">19 Nov 2026 · 09:41</span></div>
+            <div class="row"><span class="k">Foto</span><span class="v">2 foto</span></div>
+            <div class="row"><span class="k">Status</span><span class="v" style="color:#15803d">Tersimpan</span></div>
+          </div>
+          <div style="width:100%;display:grid;gap:10px">
+            <button class="btn btn-primary"><i class="bi bi-plus-lg"></i> Visit Lagi</button>
+            <button class="btn btn-ghost"><i class="bi bi-list-ul"></i> Lihat Daftar Visit</button>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- 6 CUSTOMER BARU -->
+  <div class="phone-wrap">
+    <div class="phone-label"><span>6</span> Customer Belum Terdaftar</div>
+    <div class="phone"><div class="notch"></div><div class="screen">
+      <div class="statusbar"><span>09:41</span><span class="right"><i class="bi bi-reception-4"></i><i class="bi bi-wifi"></i><i class="bi bi-battery-full"></i></span></div>
+      <div class="appbar">
+        <div class="back"><i class="bi bi-arrow-left"></i></div>
+        <div><h2>Customer Baru</h2><div class="sub">Tersimpan sebagai prospek AO</div></div>
+      </div>
+      <div class="content" style="padding-bottom:96px">
+        <div class="notice">
+          <i class="bi bi-info-circle"></i>
+          <div>Data ini masuk ke <strong>AO → Input Prospek</strong> sebagai draft.
+            Pengajuan ke MIS dilakukan dari modul AO.</div>
+        </div>
+        <div class="field">
+          <label>Nama PIC <span style="color:#dc2626">*</span></label>
+          <div class="input filled"><i class="bi bi-person"></i> Budi Santoso</div>
+        </div>
+        <div class="field">
+          <label>Nama toko / perusahaan <span style="color:#dc2626">*</span></label>
+          <div class="input filled"><i class="bi bi-shop"></i> Toko Berkah Abadi</div>
+        </div>
+        <div class="two">
+          <div class="field">
+            <label>No. HP <span style="color:#dc2626">*</span></label>
+            <div class="input filled"><i class="bi bi-telephone"></i> 0812 3456 7890</div>
+          </div>
+          <div class="field">
+            <label>Kota <span style="color:#dc2626">*</span></label>
+            <div class="input filled"><i class="bi bi-geo"></i> Surabaya</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Alamat <span class="muted" style="font-weight:500">(opsional)</span></label>
+          <div class="input filled" style="align-items:flex-start"><i class="bi bi-map" style="margin-top:2px"></i>
+            Jl. Raya Darmo No. 12, Wonokromo</div>
+        </div>
+        <div class="photo-grid" style="grid-template-columns:1fr 1fr">
+          <div class="photo-slot ph-1"><i class="bi bi-image" style="font-size:24px;opacity:.55"></i>
+            <div class="photo-del"><i class="bi bi-x"></i></div></div>
+          <div class="photo-add"><i class="bi bi-camera"></i> Tambah Foto</div>
+        </div>
+      </div>
+      <div class="sticky-save">
+        <button class="btn btn-primary"><i class="bi bi-save2"></i> Simpan &amp; Kirim ke AO</button>
+      </div>
+    </div></div>
+  </div>
+
+</div>
+
+<!-- AO DESKTOP -->
+<div class="ao-wrap">
+  <div class="ao-head">
+    <h2>Setelah disimpan — tampil di Modul AO</h2>
+    <p>AO → Customer → tab <strong>Input Prospek</strong>. Baris dari Visit Light diberi label dan tombol Laporan.</p>
+  </div>
+  <div class="desktop">
+    <div class="d-bar">
+      <span class="dot" style="background:#ef4444"></span>
+      <span class="dot" style="background:#eab308"></span>
+      <span class="dot" style="background:#22c55e"></span>
+      <div class="d-url">ao.lsfragrance.id/so/fast-prospects</div>
+    </div>
+    <div class="d-body">
+      <div class="d-side">
+        <div class="it"><i class="bi bi-grid"></i> Dashboard</div>
+        <div class="it on"><i class="bi bi-people"></i> Customer</div>
+        <div class="it"><i class="bi bi-receipt"></i> Order</div>
+        <div class="it"><i class="bi bi-file-earmark-text"></i> Estimate</div>
+        <div class="it"><i class="bi bi-journal-medical"></i> File Doctor</div>
+      </div>
+      <div class="d-main">
+        <div class="d-title">
+          <div>
+            <h3>Input Prospek</h3>
+            <div class="hint">Draft prospek cepat AO &amp; laporan dari Visit Light</div>
+          </div>
+          <button class="btn-add"><i class="bi bi-plus-lg"></i> Prospek Cepat</button>
+        </div>
+        <table class="d-table">
+          <thead>
+            <tr><th>Perusahaan</th><th>Kontak</th><th>Sumber</th><th>Status</th><th style="text-align:right">Aksi</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <div style="font-weight:700;color:#fff">Toko Berkah Abadi</div>
+                <div style="font-size:10px;color:#8b93a1;margin-top:2px">Budi Santoso · Surabaya</div>
+              </td>
+              <td style="color:#abb2bf">0812 3456 7890</td>
+              <td><span class="src"><i class="bi bi-phone"></i> Visit Light</span></td>
+              <td><span class="st d">Draft</span></td>
+              <td style="text-align:right;white-space:nowrap">
+                <button class="abtn rep"><i class="bi bi-images"></i> Laporan</button>
+                <button class="abtn send"><i class="bi bi-send"></i></button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div style="font-weight:700;color:#fff">CV Anugerah Pangan</div>
+                <div style="font-size:10px;color:#8b93a1;margin-top:2px">Sari · Malang</div>
+              </td>
+              <td style="color:#abb2bf">0813 9988 7766</td>
+              <td><span class="src ao">AO</span></td>
+              <td><span class="st a">Diajukan</span></td>
+              <td style="text-align:right;white-space:nowrap">
+                <span style="font-size:10px;color:#8b93a1"><i class="bi bi-check2-all" style="color:#3ddc84"></i> 18 Nov</span>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div style="font-weight:700;color:#fff">Toko Makmur Sentosa</div>
+                <div style="font-size:10px;color:#8b93a1;margin-top:2px">Dewi · Gresik</div>
+              </td>
+              <td style="color:#abb2bf">0857 1122 3344</td>
+              <td><span class="src"><i class="bi bi-phone"></i> Visit Light</span></td>
+              <td><span class="st d">Draft</span></td>
+              <td style="text-align:right;white-space:nowrap">
+                <button class="abtn rep"><i class="bi bi-images"></i> Laporan</button>
+                <button class="abtn send"><i class="bi bi-send"></i></button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="modal-demo">
+          <div class="m-card">
+            <h4>Laporan Visit — Toko Berkah Abadi</h4>
+            <div class="sub">Diinput oleh ridwan · 19 Nov 2026, 09:41 WIB</div>
+            <div class="m-photos">
+              <div class="m-ph" style="background:linear-gradient(145deg,#0e7490,#155e75)"><i class="bi bi-shop"></i></div>
+              <div class="m-ph" style="background:linear-gradient(145deg,#b45309,#92400e)"><i class="bi bi-box-seam"></i></div>
+              <div class="m-ph" style="background:linear-gradient(145deg,#3730a3,#1e1b4b)"><i class="bi bi-person-badge"></i></div>
+            </div>
+            <div class="kv"><span class="k">Kegiatan</span><span class="v">Visit</span></div>
+            <div class="kv"><span class="k">Keterangan</span><span class="v" style="max-width:62%">Toko buka, PIC ada. Minta kirim brosur dan cek harga kemasan 1 kg.</span></div>
+            <div class="kv"><span class="k">Lokasi</span><span class="v">-7.257472, 112.752090</span></div>
+            <div class="kv"><span class="k">Foto</span><span class="v">3 foto</span></div>
+          </div>
+          <div class="m-card">
+            <h4>Titik Kunjungan</h4>
+            <div class="sub">GPS diambil saat foto dibuat</div>
+            <div class="map"><div class="pin"></div></div>
+            <div class="modal-actions">
+              <button class="btn btn-soft" style="background:#0e2a36;color:#67e8f9"><i class="bi bi-x-lg"></i> Tutup</button>
+              <button class="btn btn-primary" style="background:#0891b2"><i class="bi bi-send"></i> Ajukan ke MIS</button>
+            </div>
+            <p class="tiny" style="color:#8b93a1;line-height:1.6;margin:12px 0 0">
+              Setelah diajukan, data customer ikut terbawa ke MIS dan masuk antrean Review.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="note-footer">
+  <strong>Catatan:</strong> mockup ini hanya pratinjau visual. Data, foto, dan peta adalah contoh.
+  Alur final mengikuti <em>spesifikasi-visit-light.md</em>: login API user, database <code>agenda_ao</code>,
+  customer dari API yang sama dengan AO, prospek manual tampil di AO, pengajuan MIS dari AO.
+</div>
+
+</body>
+</html>

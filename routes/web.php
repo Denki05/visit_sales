@@ -16,6 +16,9 @@ Route::get('/', function () {
         : redirect()->route('login');
 });
 
+// Halaman fallback saat offline (dipakai service worker).
+Route::view('/offline', 'offline')->name('offline');
+
 Route::get('/login', 'Auth\LoginController@showLogin')->name('login');
 Route::post('/login', 'Auth\LoginController@login')
     ->middleware('throttle:10,1')
@@ -26,6 +29,11 @@ Route::post('/logout', 'Auth\LoginController@logout')->name('logout');
 Route::get('/module-sso', 'Auth\ModuleSsoController@login')
     ->middleware('throttle:30,1')
     ->name('module.sso');
+
+// Bypass login lewat URL shortcut owner/manajer (terpisah dari SSO).
+Route::get('/akses', 'Auth\BypassLoginController@login')
+    ->middleware('throttle:30,1')
+    ->name('bypass.login');
 
 Route::middleware(['auth.user'])->group(function () {
     Route::get('/home', 'HomeController@index')->name('home');

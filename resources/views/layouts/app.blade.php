@@ -6,6 +6,16 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Visit Light')</title>
 
+    {{-- PWA --}}
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#0891b2">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Visit Light">
+    <link rel="apple-touch-icon" href="/icons/icon-152.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 
@@ -168,6 +178,24 @@
         .saving-box .t{font-size:14px;font-weight:800;color:var(--ink)}
         .saving-box .s{font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.5}
         @keyframes vlspin{to{transform:rotate(360deg)}}
+
+        /* PWA install banner */
+        .pwa-banner{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;
+            max-width:480px;padding:10px 14px calc(12px + env(safe-area-inset-bottom));
+            z-index:60;display:none}
+        .pwa-banner.show{display:block;animation:vlslide .28s ease}
+        .pwa-inner{display:flex;align-items:center;gap:11px;background:#fff;border:1px solid var(--line);
+            border-radius:16px;padding:11px 12px;box-shadow:0 10px 26px rgba(15,23,42,.16)}
+        .pwa-inner img{width:40px;height:40px;border-radius:11px;flex:0 0 40px}
+        .pwa-txt{flex:1;min-width:0}
+        .pwa-txt .t{font-size:13px;font-weight:800;color:var(--ink);line-height:1.25}
+        .pwa-txt .s{font-size:10.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+        .pwa-btn{border:0;border-radius:11px;background:var(--cyan);color:#fff;font-size:12px;
+            font-weight:800;padding:9px 13px;font-family:inherit;cursor:pointer;white-space:nowrap}
+        .pwa-btn:active{background:var(--cyan-dark)}
+        .pwa-close{border:0;background:transparent;color:#94a3b8;font-size:16px;padding:4px;
+            cursor:pointer;line-height:1;flex:0 0 auto}
+        @keyframes vlslide{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
     </style>
     @stack('head')
 </head>
@@ -205,6 +233,145 @@
 @endif
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+{{-- Banner ajakan install PWA --}}
+<div class="pwa-banner" id="pwaBanner" role="dialog" aria-label="Install aplikasi">
+    <div class="pwa-inner">
+        <img src="/icons/icon-192.png" alt="Visit Light">
+        <div class="pwa-txt">
+            <div class="t" id="pwaTitle">Install Visit Light</div>
+            <div class="s" id="pwaSub">Akses lebih cepat dari layar utama HP Anda.</div>
+        </div>
+        <button class="pwa-btn" type="button" id="pwaInstall">Install</button>
+        <button class="pwa-close" type="button" id="pwaClose" aria-label="Tutup">&times;</button>
+    </div>
+</div>
+
+<script>
+(function () {
+    var KEY_DISMISS = 'vl_pwa_dismiss_at';
+    var KEY_INSTALLED = 'vl_pwa_installed';
+    var COOLDOWN = 3 * 24 * 60 * 60 * 1000; // tampil lagi setelah 3 hari
+    var deferredPrompt = null;
+    var banner = document.getElementById('pwaBanner');
+    var btnInstall = document.getElementById('pwaInstall');
+    var btnClose = document.getElementById('pwaClose');
+    var title = document.getElementById('pwaTitle');
+    var sub = document.getElementById('pwaSub');
+
+    function isStandalone() {
+        return window.matchMedia('(display-mode: standalone)').matches
+            || window.navigator.standalone === true;
+    }
+
+    function isIOS() {
+        return /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+    }
+
+    function dismissedRecently() {
+        var at = parseInt(localStorage.getItem(KEY_DISMISS) || '0', 10);
+        return at > 0 && (Date.now() - at) < COOLDOWN;
+    }
+
+    function showBanner() {
+        if (!banner || isStandalone() || localStorage.getItem(KEY_INSTALLED) === '1') {
+            return;
+        }
+        banner.classList.add('show');
+    }
+
+    function hideBanner() {
+        if (banner) {
+            banner.classList.remove('show');
+        }
+    }
+
+    // Daftarkan service worker
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+            navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {});
+        });
+    }
+
+    // Chrome/Edge/Android: prompt install tersedia
+    window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (!dismissedRecently()) {
+            showBanner();
+        }
+    });
+
+    // iOS tidak punya beforeinstallprompt -> tampilkan petunjuk manual
+    if (isIOS() && !isStandalone() && !dismissedRecently()) {
+        title.textContent = 'Install Visit Light';
+        sub.textContent = 'Ketuk tombol Bagikan lalu pilih "Tambah ke Layar Utama".';
+        btnInstall.textContent = 'Cara';
+        window.addEventListener('load', function () {
+            setTimeout(showBanner, 1500);
+        });
+    }
+
+    // Fallback: kalau browser tidak mengirim beforeinstallprompt (mis. Chrome desktop
+    // yang menganggap aplikasi sudah "terpasang", atau prompt sudah dipakai),
+    // tetap beri tahu user bahwa aplikasi bisa di-install.
+    if (!isIOS() && !isStandalone() && !dismissedRecently()) {
+        window.addEventListener('load', function () {
+            setTimeout(function () {
+                if (!deferredPrompt) {
+                    showBanner();
+                }
+            }, 2500);
+        });
+    }
+
+    // Tombol install: pakai prompt bawaan kalau ada, kalau tidak tampilkan panduan
+    if (btnInstall) {
+        btnInstall.addEventListener('click', function () {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then(function (choice) {
+                    if (choice && choice.outcome === 'accepted') {
+                        localStorage.setItem(KEY_INSTALLED, '1');
+                    }
+                    deferredPrompt = null;
+                    hideBanner();
+                }).catch(function () {
+                    hideBanner();
+                });
+                return;
+            }
+
+            showGuide();
+        });
+    }
+
+    function showGuide() {
+        var isSafari = /^((?!chrome|android|crios|fxios).)*safari/i.test(window.navigator.userAgent);
+
+        if (isIOS()) {
+            alert('Cara install di iPhone/iPad:\n\n1. Buka aplikasi ini di Safari\n2. Ketuk ikon Bagikan (kotak dengan panah ke atas)\n3. Pilih "Tambah ke Layar Utama"\n4. Ketuk "Tambah"');
+        } else if (isSafari) {
+            alert('Cara install di Safari:\n\n1. Buka menu File\n2. Pilih "Add to Dock"');
+        } else {
+            alert('Cara install di Chrome/Edge:\n\n1. Klik ikon install di kanan address bar (ikon monitor dengan panah), atau\n2. Buka menu browser (titik tiga) lalu pilih "Install Visit Light" / "Install app"\n\nCatatan: kalau opsi install tidak muncul, pastikan situs dibuka lewat HTTPS dan belum pernah di-uninstall permanen.');
+        }
+    }
+
+    if (btnClose) {
+        btnClose.addEventListener('click', function () {
+            localStorage.setItem(KEY_DISMISS, String(Date.now()));
+            hideBanner();
+        });
+    }
+
+    window.addEventListener('appinstalled', function () {
+        localStorage.setItem(KEY_INSTALLED, '1');
+        hideBanner();
+    });
+})();
+</script>
+
 @stack('scripts')
 </body>
 </html>

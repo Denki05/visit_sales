@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Short Cut URL</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <style>
+    body {
+      margin: 0; 
+      padding: 15px; /* Padding sisi untuk layar HP kecil */
+      font-family: "Inter", Arial, sans-serif;
+      background: linear-gradient(140deg, #f0ebe6, #e9e1d8);
+      display: flex; 
+      justify-content: center; 
+      align-items: center; /* Menarik konten tepat ke tengah vertikal, menghilangkan ruang kosong di bawah */
+      min-height: 100vh; 
+      color: #333;
+      box-sizing: border-box;
+    }
+    
+    .card {
+      width: 100%; 
+      max-width: 380px; /* Diperkecil agar lebih padat di PC */
+      background: #ffffff; 
+      border-radius: 16px; /* Sudut sedikit disesuaikan */
+      padding: 24px 20px; /* Padding dikurangi agar elemen di dalamnya lebih rapat */
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+      text-align: center; 
+      box-sizing: border-box;
+    }
+
+    h1 {
+      margin: 0 0 5px 0;
+      font-size: 1.4rem;
+    }
+
+    p.subtitle {
+      color: #6f6f6f; 
+      margin: 0 0 20px 0;
+      font-size: 0.9rem;
+    }
+
+    .links-wrapper { 
+      width: 100%; 
+      display: none; 
+      flex-direction: column; 
+      gap: 10px; /* Jarak antar tombol diperkecil agar padat */ 
+    }
+    
+    .link {
+      display: flex; 
+      justify-content: center; /* MENGEMBALIKAN TEKS & IKON KE TENGAH */
+      align-items: center;
+      gap: 10px; /* Memberi jarak rapi antara ikon dan teks */
+      box-sizing: border-box; 
+      padding: 12px 15px; 
+      background: #fafafa; 
+      border-radius: 10px; 
+      text-decoration: none;
+      color: #333; 
+      font-size: 0.95rem; 
+      font-weight: 600;
+      border: 1px solid #ececec; 
+      transition: 0.2s ease;
+    }
+    
+    .link i {
+      color: #555;
+      font-size: 1.05rem;
+    }
+
+    .link:hover { 
+      transform: translateY(-2px); 
+      background: #fff; 
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08); 
+    }
+    
+    /* CSS FIX UNTUK IKON MATA */
+    .swal2-input-wrapper { position: relative; width: 100%; margin: 10px 0; }
+    .swal2-input { width: 100% !important; margin: 0 !important; padding-right: 45px !important; text-align: center; box-sizing: border-box; }
+    .toggle-password {
+      position: absolute; right: 15px; top: 50%; transform: translateY(-50%);
+      cursor: pointer; color: #999; z-index: 999; font-size: 1.1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h1>Short Cut URL</h1>
+    <p class="subtitle">Akses cepat ke panel sistem</p>
+    
+    <div class="links-wrapper" id="linksWrapper">
+            <a href="https://crm.lsfragrance.id/direct-login/1" class="link" target="_blank">
+                <i class="fa-solid fa-chart-line"></i> MIS (Marketing Information System)
+            </a>
+        
+            <a href="https://sys-af.lsfragrance.id/direct/32" class="link" target="_blank">
+                <i class="fa-solid fa-rocket"></i> AO (Account Officer)
+            </a>
+        
+            <a href="https://apm.lsfragrance.id/direct-login" class="link" target="_blank">
+                <i class="fa-solid fa-mobile-screen-button"></i> APM
+            </a>
+            
+            <a href="https://crm.lsfragrance.id/direct-login-user" class="link" target="_blank"><i class="fa-solid fa-user"></i> Customer</a>
+        
+            <a href="https://trans.lssoft88.xyz/auth/superuser/direct-login/1" class="link" target="_blank">
+                <i class="fa-solid fa-receipt"></i> Transaksi
+            </a>
+        
+            <a href="https://drive.lssoft88.xyz/drive-app/quick-access/1" class="link" target="_blank">
+                <i class="fa-solid fa-palette"></i> Design Apps
+            </a>
+
+            <a href="https://visit.lsfragrance.id/akses?token=eyJ1c2VybmFtZSI6Im5pYSIsIm5hbWUiOiJOaWEiLCJkaXZpc2lvbiI6Ik1hbmFnZW1lbnQiLCJzdWIiOjMyLCJpYXQiOjE3OTU3Njg1NDMsImV4cCI6bnVsbH0.3bafc52844e7024c4096357e11dba1bbb4c0d6f8b02be493b990f9c8b043e8c8" class="link" target="_blank">
+                <i class="fa-solid fa-user-gear"></i> Visit Light (Manajer)
+            </a>
+        
+            <a href="https://unifra.lsfragrance.id" class="link" target="_blank">
+                <i class="fa-solid fa-link"></i> Landing Page
+            </a>
+        </div>
+  </div>
+
+  <script>
+    const SESSION_KEY = "access_granted";
+
+    function requestPasscode() {
+      Swal.fire({
+        title: 'Masukkan Passcode',
+        html: `
+          <div class="swal2-input-wrapper">
+            <input type="password" id="passcodeInput" class="swal2-input" placeholder="Passcode">
+            <i id="toggleEye" class="fa-solid fa-eye toggle-password"></i>
+          </div>
+        `,
+        allowOutsideClick: false,
+        didOpen: () => {
+          const input = document.getElementById('passcodeInput');
+          const eye = document.getElementById('toggleEye');
+          eye.onclick = () => {
+            const isPass = input.type === 'password';
+            input.type = isPass ? 'text' : 'password';
+            eye.className = isPass ? 'fa-solid fa-eye-slash toggle-password' : 'fa-solid fa-eye toggle-password';
+          };
+          input.addEventListener('keyup', (e) => { if(e.key === 'Enter') Swal.clickConfirm(); });
+        },
+        preConfirm: () => {
+          return document.getElementById('passcodeInput').value.trim();
+        }
+      }).then((result) => {
+        if (result.isConfirmed) {
+          fetch('cek_pass.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ passcode: result.value })
+          })
+          .then(response => {
+            if (response.ok) {
+              sessionStorage.setItem(SESSION_KEY, "true");
+              document.getElementById("linksWrapper").style.display = "flex";
+              Swal.fire({ icon: 'success', title: 'Berhasil', timer: 1000, showConfirmButton: false });
+            } else {
+              throw new Error('Salah');
+            }
+          })
+          .catch(() => {
+            Swal.fire({ icon: 'error', title: 'Salah!', text: 'Passcode tidak cocok.' }).then(() => requestPasscode());
+          });
+        }
+      });
+    }
+
+    window.onload = () => {
+      if (sessionStorage.getItem(SESSION_KEY) === "true") {
+        document.getElementById("linksWrapper").style.display = "flex";
+      } else {
+        requestPasscode();
+      }
+    };
+  </script>
+</body>
+</html>

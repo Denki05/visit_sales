@@ -61,6 +61,13 @@ return [
         'module' => env('MODULE_SSO_CODE', 'VST'),
     ],
 
+    'bypass_login' => [
+        // Kunci khusus URL shortcut owner/manajer (terpisah dari MODULE_SSO_KEY).
+        'key' => env('BYPASS_LOGIN_KEY', ''),
+        // Daftar username yang boleh memakai bypass, pisahkan dengan koma.
+        'users' => env('BYPASS_LOGIN_USERS', ''),
+    ],
+
     'visit_light' => [
         // URL publik folder public Visit Light, dipakai AO untuk membuka foto.
         'public_url' => env('VISIT_LIGHT_URL', 'http://localhost/visit_sales/public'),

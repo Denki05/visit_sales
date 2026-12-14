@@ -36,14 +36,17 @@
 <input type="hidden" name="gps_latitude" id="gpsLat" value="{{ old('gps_latitude') }}">
 <input type="hidden" name="gps_longitude" id="gpsLng" value="{{ old('gps_longitude') }}">
 <input type="hidden" name="gps_accuracy" id="gpsAcc" value="{{ old('gps_accuracy') }}">
+<input type="hidden" name="gps_samples" id="gpsSamples" value="{{ old('gps_samples') }}">
+<input type="hidden" name="client_time_ms" id="clientTime" value="">
+<input type="hidden" name="photo_meta" id="photoMeta" value="">
 
 <div class="field" style="margin-top:14px">
     <label for="gpsEnable" style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;margin:0">
-        <input type="checkbox" id="gpsEnable"
+        <input type="checkbox" id="gpsEnable" data-auto="{{ !empty($gpsAuto ?? false) ? 1 : 0 }}" {{ !empty($gpsAuto ?? false) ? 'checked' : '' }}
                style="width:18px;height:18px;margin:2px 0 0;accent-color:var(--cyan);flex:0 0 18px">
         <span>
             <span style="display:block;font-size:13px;font-weight:700;color:#334155">Tandai lokasi kunjungan</span>
-            <span class="tiny muted" style="display:block;margin-top:3px;font-weight:500">Opsional. Centang saat berada di lokasi; biarkan kosong bila form diisi lebih dulu.</span>
+            <span class="tiny muted" style="display:block;margin-top:3px;font-weight:500">{{ !empty($gpsAuto ?? false) ? 'Dianjurkan untuk visit rencana/sekitar. Lokasi dicek otomatis terhadap titik toko.' : 'Opsional. Centang saat berada di lokasi; biarkan kosong bila form diisi lebih dulu.' }}</span>
         </span>
     </label>
 </div>
@@ -73,6 +76,7 @@
     var note = document.getElementById('note');
     var counter = document.getElementById('noteCount');
     var files = [];
+    var photoMeta = new Map();
     var busy = false;
     var canRebuild = (function () {
         try { new DataTransfer(); return true; } catch (e) { return false; }
@@ -229,8 +233,13 @@
             var file = picked[i];
             if (!file.type || file.type.indexOf('image/') !== 0) { rejected++; continue; }
 
+            var originalModified = file.lastModified || Date.now();
             var ready = await compress(file);
             if (!ready) { rejected++; continue; }
+            photoMeta.set(ready, {
+                source: sourceInput === galleryInput ? 'gallery' : 'camera',
+                age_min: Math.max(0, Math.round((Date.now() - originalModified) / 60000))
+            });
 
             // Cegah duplikat saat user memilih foto yang sama dua kali.
             var dup = files.some(function (f) {
@@ -310,6 +319,7 @@
         lat.value = '';
         lng.value = '';
         acc.value = '';
+        samplesInput.value = '';
         box.style.display = 'none';
         box.classList.add('pending');
         spin.style.display = '';
@@ -317,8 +327,18 @@
         spin.style.color = '#94a3b8';
     }
 
+    var samplesInput = document.getElementById('gpsSamples');
+    var clientTime = document.getElementById('clientTime');
+
+    function median(list) {
+        var a = list.slice().sort(function (x, y) { return x - y; });
+        var m = Math.floor(a.length / 2);
+        return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+    }
+
     function gpsLocate() {
         gpsPending();
+        sub.textContent = 'Mengukur lokasi beberapa detik, tetap di tempat...';
 
         if (gpsBusy) return;
 
@@ -328,23 +348,52 @@
         }
 
         gpsBusy = true;
+        var samples = [];
+        var finished = false;
+        var watchId = null;
+        var MAX_ACC = 100;
 
-        navigator.geolocation.getCurrentPosition(function (pos) {
+        function finish(errCode) {
+            if (finished) return;
+            finished = true;
             gpsBusy = false;
+            if (watchId !== null) navigator.geolocation.clearWatch(watchId);
             if (!gpsToggle.checked) return;
 
-            lat.value = pos.coords.latitude.toFixed(7);
-            lng.value = pos.coords.longitude.toFixed(7);
-            acc.value = Math.round(pos.coords.accuracy);
+            var good = samples.filter(function (p) { return p.acc <= MAX_ACC; });
+
+            if (!good.length) {
+                gpsFail(errCode === 1
+                    ? 'Akses lokasi ditolak. Aktifkan izin lokasi di pengaturan browser lalu centang lagi.'
+                    : (samples.length
+                        ? 'Sinyal GPS lemah (akurasi > ' + MAX_ACC + ' m). Pindah ke tempat terbuka lalu centang lagi.'
+                        : 'Gagal mengambil lokasi. Kunjungan tetap bisa disimpan tanpa lokasi.'));
+                return;
+            }
+
+            good.sort(function (a, b) { return a.acc - b.acc; });
+            var use = good.slice(0, Math.min(3, good.length));
+            lat.value = median(use.map(function (p) { return p.lat; })).toFixed(7);
+            lng.value = median(use.map(function (p) { return p.lng; })).toFixed(7);
+            acc.value = Math.round(good[0].acc);
+            samplesInput.value = JSON.stringify(samples.slice(0, 8));
+            clientTime.value = Date.now();
             gpsLocked(lat.value, lng.value, acc.value);
-        }, function (err) {
-            gpsBusy = false;
-            if (!gpsToggle.checked) return;
+        }
 
-            gpsFail(err && err.code === 1
-                ? 'Akses lokasi ditolak. Kunjungan tetap bisa disimpan tanpa lokasi.'
-                : 'Gagal mengambil lokasi. Kunjungan tetap bisa disimpan tanpa lokasi.');
+        watchId = navigator.geolocation.watchPosition(function (pos) {
+            samples.push({
+                lat: pos.coords.latitude,
+                lng: pos.coords.longitude,
+                acc: pos.coords.accuracy,
+                ts: pos.timestamp
+            });
+            if (samples.length >= 5) finish();
+        }, function (err) {
+            finish(err && err.code);
         }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+
+        setTimeout(function () { finish(); }, 7000);
     }
 
     gpsToggle.addEventListener('change', function () {
@@ -360,6 +409,9 @@
     if (lat.value !== '' && lng.value !== '') {
         gpsToggle.checked = true;
         gpsLocked(lat.value, lng.value, acc.value);
+    } else if (gpsToggle.dataset.auto === '1') {
+        gpsToggle.checked = true;
+        gpsLocate();
     }
 
     // Simpan lewat fetch: overlay bertahan selama proses dan dialog
@@ -417,6 +469,10 @@
             }
 
             setStatus('');
+            document.getElementById('photoMeta').value = JSON.stringify(files.map(function (f) {
+                return photoMeta.get(f) || { source: 'camera', age_min: 0 };
+            }));
+            if (lat.value !== '') clientTime.value = Date.now();
             lockUi(true);
 
             fetch(form.action, {
@@ -438,6 +494,12 @@
                 if (res.ok && body.success && body.redirect) {
                     // Lepas dialog sebelum pindah ke halaman detail.
                     saving = false;
+
+                    if (body.next && typeof window.vlShowDone === 'function') {
+                        window.vlShowDone(body.next);
+                        return;
+                    }
+
                     window.location.replace(body.redirect);
                     return;
                 }

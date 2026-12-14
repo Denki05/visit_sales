@@ -36,9 +36,11 @@
 <form method="POST" action="{{ route('visit.store') }}" enctype="multipart/form-data">
     @csrf
     <input type="hidden" name="mode" value="manual">
+    <input type="hidden" name="plan_item_id" value="{{ $planItemId ?? 0 }}">
+    <input type="hidden" name="visit_mode" value="{{ $visitMode ?? 'cepat' }}">
 
     <div class="page has-sticky" style="padding-top:0">
-        @if($errors->any())
+        @if(isset($errors) && $errors->any())
             <div class="alert-soft alert-err">
                 <i class="bi bi-exclamation-circle me-1"></i>{{ $errors->first() }}
             </div>
@@ -58,7 +60,7 @@
 
         <div class="field">
             <label for="perusahaan">Nama toko / perusahaan <span style="color:#dc2626">*</span></label>
-            <input class="input" type="text" name="perusahaan" id="perusahaan" value="{{ old('perusahaan') }}"
+            <input class="input" type="text" name="perusahaan" id="perusahaan" value="{{ old('perusahaan', $prefillName ?? '') }}"
                    placeholder="Nama toko" required maxlength="255">
         </div>
 
@@ -84,13 +86,13 @@
 
         <div class="field">
             <label for="alamat">Alamat <span class="muted" style="font-weight:500">(opsional)</span></label>
-            <input class="input" type="text" name="alamat" id="alamat" value="{{ old('alamat') }}"
+            <input class="input" type="text" name="alamat" id="alamat" value="{{ old('alamat', $prefillAddress ?? '') }}"
                    placeholder="Jalan, nomor, kelurahan" maxlength="255">
         </div>
 
         <div class="divider"></div>
 
-        @include('partials.capture-fields')
+        @include('partials.capture-fields', ['gpsAuto' => ($visitMode ?? 'cepat') !== 'cepat'])
     </div>
 
     <div class="sticky-save">

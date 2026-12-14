@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\VlVisit;
+use App\Models\VlVisitPlan;
 use Carbon\Carbon;
 
 class HomeController extends Controller
@@ -22,10 +23,24 @@ class HomeController extends Controller
             ->limit(5)
             ->get();
 
+        $plan = VlVisitPlan::with('items')
+            ->where('username', (string) session('username'))
+            ->where('plan_date', Carbon::today('Asia/Jakarta')->toDateString())
+            ->where('status', 'active')
+            ->orderByDesc('id')
+            ->first();
+
+        $noGeo = 0;
+        $totalCust = 0;
+
         return view('home', [
             'today' => $today,
             'month' => $month,
             'recent' => $recent,
+            'plan' => $plan,
+            'planDone' => $plan ? $plan->items->where('status', 'visited')->count() : 0,
+            'planTotal' => $plan ? $plan->items->count() : 0,
+            'planNext' => $plan ? $plan->items->firstWhere('status', 'pending') : null,
         ]);
     }
 }

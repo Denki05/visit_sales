@@ -5,7 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\AoFastProspect;
 use App\Models\FileDoctorHeader;
 use App\Models\FileDoctorList;
+use App\Models\VlCustomerGeo;
 use App\Models\VlVisit;
+use App\Models\VlVisitPlanItem;
+use App\Services\CustomerGeoService;
+use App\Support\TrustScorer;
 use App\Services\CustomerDetailService;
 use App\Support\VisitPhotoStorage;
 use Carbon\Carbon;
@@ -17,6 +21,72 @@ use Intervention\Image\Facades\Image;
 
 class VisitController extends Controller
 {
+    private function resolvePlanItem($id)
+    {
+        if (!$id) {
+            return null;
+        }
+
+        $item = VlVisitPlanItem::with('plan')->find($id);
+
+        if (!$item || !$item->plan || $item->plan->username !== (string) session('username')) {
+            return null;
+        }
+
+        return $item;
+    }
+
+    private function evaluateTrust(array $data, bool $isManual, $planItem): array
+    {
+        $lat = isset($data['gps_latitude']) ? (float) $data['gps_latitude'] : null;
+        $lng = isset($data['gps_longitude']) ? (float) $data['gps_longitude'] : null;
+        $hasGps = $lat !== null && $lng !== null;
+
+        $target = null;
+        $hasMasterGeo = false;
+
+        if (!$isManual) {
+            $rows = app(CustomerGeoService::class)->mine((string) session('username'), $this->pic());
+
+            foreach ($rows as $row) {
+                if ($row['id'] === (string) $data['customer_id'] && $row['has_geo']) {
+                    $target = $row;
+                    $hasMasterGeo = $row['geo_source'] === 'master';
+                    break;
+                }
+            }
+        }
+
+        $distance = ($hasGps && $target)
+            ? (int) round(CustomerGeoService::distance($lat, $lng, $target['lat'], $target['lng']))
+            : null;
+
+        $samples = json_decode((string) ($data['gps_samples'] ?? ''), true);
+        $photoMeta = json_decode((string) ($data['photo_meta'] ?? ''), true);
+
+        $result = TrustScorer::evaluate([
+            'lat' => $lat,
+            'lng' => $lng,
+            'accuracy' => isset($data['gps_accuracy']) ? (float) $data['gps_accuracy'] : null,
+            'samples' => is_array($samples) ? $samples : [],
+            'client_time_ms' => $data['client_time_ms'] ?? null,
+            'photo_meta' => is_array($photoMeta) ? $photoMeta : [],
+            'distance' => $distance,
+            'username' => (string) session('username'),
+            'customer_id' => $isManual ? null : $data['customer_id'],
+        ]);
+
+        $result['distance'] = $distance;
+        $result['propose_geo'] = !$isManual
+            && $hasGps
+            && !$hasMasterGeo
+            && !$target
+            && (float) ($data['gps_accuracy'] ?? 9999) <= (float) config('visit_light.geotag_max_accuracy_m', 50)
+            && $result['level'] !== TrustScorer::RED;
+
+        return $result;
+    }
+
     private function pic(): string
     {
         return strtolower((string) session('user_link'));
@@ -65,18 +135,101 @@ class VisitController extends Controller
             'customer_id' => 'required|string|max:50',
             'customer_name' => 'required|string|max:255',
             'source' => 'required|in:existing,prospect',
+            'plan_item_id' => 'nullable|integer',
+            'visit_mode' => 'nullable|in:bebas,terarah,longgar,cepat',
+            'is_extra' => 'nullable|boolean',
         ]);
 
-        return view('visit.form', [
+        $view = $request->query('step') === 'form' ? 'visit.form' : 'visit.checkin';
+
+        return view($view, [
             'customerId' => $data['customer_id'],
             'customerName' => $data['customer_name'],
             'source' => $data['source'],
+            'planItemId' => $data['plan_item_id'] ?? null,
+            'visitMode' => $data['visit_mode'] ?? 'cepat',
+            'isExtra' => !empty($data['is_extra']),
+            'checkin' => $this->checkinContext($data['plan_item_id'] ?? null, $data['customer_id']),
         ]);
     }
 
-    public function manual()
+    /**
+     * Data untuk layar konfirmasi toko: jarak ke titik toko dan status rute.
+     */
+    private function checkinContext($planItemId, $customerId): array
     {
-        return view('visit.manual');
+        $ctx = ['distance' => null, 'plan' => null, 'item' => null, 'step' => 1, 'total' => 1];
+
+        $item = $planItemId ? VlVisitPlanItem::with('plan')->find($planItemId) : null;
+
+        if ($item && $item->plan && $item->plan->username === (string) session('username')) {
+            $ctx['plan'] = $item->plan;
+            $ctx['item'] = $item;
+            $ctx['step'] = $item->position;
+            $ctx['total'] = $item->plan->items()->count();
+        }
+
+        $target = null;
+        foreach (app(CustomerGeoService::class)->mine((string) session('username'), $this->pic()) as $row) {
+            if ($row['id'] === (string) $customerId && $row['has_geo']) {
+                $target = $row;
+                break;
+            }
+        }
+
+        $ctx['target'] = $target;
+
+        return $ctx;
+    }
+
+    /**
+     * Jarak posisi sales ke titik toko (dipakai layar konfirmasi via AJAX).
+     */
+    public function checkinDistance(Request $request)
+    {
+        $data = $request->validate([
+            'customer_id' => 'required|string|max:50',
+            'lat' => 'required|numeric|between:-90,90',
+            'lng' => 'required|numeric|between:-180,180',
+        ]);
+
+        $target = null;
+        foreach (app(CustomerGeoService::class)->mine((string) session('username'), $this->pic()) as $row) {
+            if ($row['id'] === (string) $data['customer_id'] && $row['has_geo']) {
+                $target = $row;
+                break;
+            }
+        }
+
+        if (!$target) {
+            return response()->json(['success' => true, 'has_geo' => false, 'distance' => null]);
+        }
+
+        $distance = (int) round(CustomerGeoService::distance(
+            (float) $data['lat'],
+            (float) $data['lng'],
+            $target['lat'],
+            $target['lng']
+        ));
+
+        return response()->json([
+            'success' => true,
+            'has_geo' => true,
+            'distance' => $distance,
+            'level' => $distance <= (int) config('visit_light.checkin_green_m', 100)
+                ? 'green'
+                : ($distance <= (int) config('visit_light.checkin_yellow_m', 300) ? 'yellow' : 'red'),
+        ]);
+    }
+
+    public function manual(Request $request)
+    {
+        return view('visit.manual', [
+            'prefillName' => (string) $request->query('nama', ''),
+            'prefillAddress' => (string) $request->query('alamat', ''),
+            'planItemId' => (int) $request->query('plan_item_id', 0),
+            'visitMode' => (string) $request->query('visit_mode', 'cepat'),
+        ]);
     }
 
     public function store(Request $request)
@@ -90,6 +243,12 @@ class VisitController extends Controller
             'gps_latitude' => 'nullable|numeric|between:-90,90',
             'gps_longitude' => 'nullable|numeric|between:-180,180',
             'gps_accuracy' => 'nullable|numeric|min:0',
+            'gps_samples' => 'nullable|string|max:4000',
+            'client_time_ms' => 'nullable|numeric',
+            'photo_meta' => 'nullable|string|max:2000',
+            'plan_item_id' => 'nullable|integer',
+            'visit_mode' => 'nullable|in:bebas,terarah,longgar,cepat',
+            'is_extra' => 'nullable|boolean',
             'photos' => 'required|array|min:1|max:3',
             'photos.*' => 'required|image|mimes:jpeg,jpg,png,webp|max:2048',
             // Customer baru
@@ -119,8 +278,11 @@ class VisitController extends Controller
         // menggantung saat API lambat. Gagal API -> pakai data dari form.
         $detail = $isManual ? null : app(CustomerDetailService::class)->find($data['customer_id'], $pic);
 
+        $planItem = $this->resolvePlanItem($data['plan_item_id'] ?? null);
+        $trust = $this->evaluateTrust($data, $isManual, $planItem);
+
         try {
-            $visit = DB::transaction(function () use ($request, $data, $isManual, $pic, $detail) {
+            $visit = DB::transaction(function () use ($request, $data, $isManual, $pic, $detail, $planItem, $trust) {
                 $visit = VlVisit::create([
                     'customer_id' => $isManual ? null : $data['customer_id'],
                     'customer_name' => $isManual ? $data['perusahaan'] : $data['customer_name'],
@@ -134,7 +296,33 @@ class VisitController extends Controller
                     'gps_longitude' => $data['gps_longitude'] ?? null,
                     'gps_accuracy' => $data['gps_accuracy'] ?? null,
                     'status' => $isManual ? VlVisit::STATUS_DRAFT : VlVisit::STATUS_SYNCED,
+                    'plan_item_id' => $planItem ? $planItem->id : null,
+                    'visit_mode' => $data['visit_mode'] ?? 'cepat',
+                    'is_extra' => !empty($data['is_extra']),
+                    'trust_score' => $trust['score'],
+                    'trust_level' => $trust['level'],
+                    'trust_flags' => $trust['flags'] ? json_encode($trust['flags'], JSON_UNESCAPED_UNICODE) : null,
+                    'distance_to_customer' => $trust['distance'],
+                    'gps_samples' => $data['gps_samples'] ?? null,
                 ]);
+
+                if ($planItem) {
+                    $planItem->update(['status' => 'visited', 'visit_id' => $visit->id]);
+                }
+
+                if (!$isManual && $trust['propose_geo']) {
+                    VlCustomerGeo::create([
+                        'customer_id' => $data['customer_id'],
+                        'customer_name' => $data['customer_name'],
+                        'latitude' => $data['gps_latitude'],
+                        'longitude' => $data['gps_longitude'],
+                        'accuracy' => $data['gps_accuracy'] ?? null,
+                        'status' => 'pending',
+                        'trust_score' => $trust['score'],
+                        'visit_id' => $visit->id,
+                        'proposed_by' => (string) session('username'),
+                    ]);
+                }
 
                 if ($isManual) {
                     $prospect = AoFastProspect::create([
@@ -184,6 +372,8 @@ class VisitController extends Controller
 
         // Form mengirim lewat fetch agar overlay loading bertahan selama
         // proses simpan; balas JSON + tujuan redirect.
+        $next = $this->nextAfterSave($visit);
+
         if ($request->expectsJson()) {
             $request->session()->flash('saved', true);
 
@@ -191,10 +381,41 @@ class VisitController extends Controller
                 'success' => true,
                 'message' => 'Visit tersimpan.',
                 'redirect' => route('visit.show', $visit->id),
+                'next' => $next,
             ]);
         }
 
         return redirect()->route('visit.show', $visit->id)->with('saved', true);
+    }
+
+    /**
+     * Info toko berikutnya setelah kunjungan tersimpan, untuk layar "Selesai".
+     */
+    private function nextAfterSave(VlVisit $visit): ?array
+    {
+        if (!$visit->plan_item_id) {
+            return null;
+        }
+
+        $item = VlVisitPlanItem::with('plan')->find($visit->plan_item_id);
+
+        if (!$item || !$item->plan) {
+            return null;
+        }
+
+        $plan = $item->plan;
+        $items = $plan->items()->orderBy('position')->get();
+        $next = $items->firstWhere('status', 'pending');
+        $done = $items->where('status', 'visited')->count();
+
+        return [
+            'plan_id' => $plan->id,
+            'plan_url' => route('plan.show', $plan->id),
+            'done' => $done,
+            'total' => $items->count(),
+            'next_name' => $next ? $next->customer_name : null,
+            'next_label' => $next ? ($next->isProspect() ? 'Toko baru' : 'Toko berikutnya') : null,
+        ];
     }
 
     private function storePhotos(VlVisit $visit, array $files, array $data): array

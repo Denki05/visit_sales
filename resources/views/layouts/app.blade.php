@@ -41,6 +41,27 @@
         .app.no-nav{padding-bottom:0}
         .page{padding:14px 16px 20px}
         .page.has-sticky{padding-bottom:96px}
+        body.pwa-open .page{padding-bottom:104px}
+        body.pwa-open .page.has-sticky{padding-bottom:170px}
+
+        /* pilihan besar ala ATM */
+        .ask{font-size:19px;font-weight:800;letter-spacing:-.4px;margin:6px 2px 4px}
+        .asksub{font-size:12.5px;color:var(--muted);margin:0 2px 16px;line-height:1.5}
+        .big{display:flex;align-items:center;gap:14px;width:100%;background:#fff;border:1.5px solid var(--line);
+            border-radius:18px;padding:18px 16px;margin-bottom:12px;font-family:inherit;cursor:pointer;
+            text-align:left;text-decoration:none;color:var(--ink)}
+        .big .ic{width:50px;height:50px;border-radius:16px;flex:0 0 50px;background:var(--cyan-soft);
+            color:var(--cyan-dark);display:flex;align-items:center;justify-content:center;font-size:23px}
+        .big .t{display:block;font-size:16px;font-weight:800;letter-spacing:-.2px}
+        .big .s{display:block;font-size:12px;color:var(--muted);margin-top:3px;line-height:1.4}
+        .big .ch{margin-left:auto;color:#cbd5e1;font-size:16px}
+        .big.primary{background:linear-gradient(145deg,#0891b2,#0e7490);border:0;
+            box-shadow:0 12px 24px rgba(8,145,178,.3)}
+        .big.primary .t{color:#fff}
+        .big.primary .s{color:#bae6fd}
+        .big.primary .ic{background:rgba(255,255,255,.18);color:#fff}
+        .big.primary .ch{color:rgba(255,255,255,.7)}
+        .big:active{transform:scale(.99)}
 
         /* top bar */
         .topbar{display:flex;align-items:center;gap:10px;padding:14px 16px 10px}
@@ -225,9 +246,9 @@
     <a class="item {{ request()->routeIs('visit.*') ? 'on' : '' }}" href="{{ route('visit.index') }}">
         <i class="bi bi-geo-alt{{ request()->routeIs('visit.*') ? '-fill' : '' }}"></i>Visit
     </a>
-    <button class="item" type="button" onclick="document.getElementById('logoutForm').submit()">
-        <i class="bi bi-box-arrow-right"></i>Keluar
-    </button>
+    <a class="item {{ request()->routeIs('place.*') ? 'on' : '' }}" href="{{ route('place.index') }}">
+        <i class="bi bi-gear{{ request()->routeIs('place.*') ? '-fill' : '' }}"></i>Pengaturan
+    </a>
 </nav>
 <form id="logoutForm" method="POST" action="{{ route('logout') }}" style="display:none">@csrf</form>
 @endif
@@ -278,12 +299,14 @@
             return;
         }
         banner.classList.add('show');
+        document.body.classList.add('pwa-open');
     }
 
     function hideBanner() {
         if (banner) {
             banner.classList.remove('show');
         }
+        document.body.classList.remove('pwa-open');
     }
 
     // Daftarkan service worker

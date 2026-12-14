@@ -28,6 +28,49 @@
         </div>
     </div>
 
+    @if($plan)
+        <div class="card" style="padding:15px;margin-bottom:14px;border:1.5px solid var(--cyan);background:#f0fdff">
+            <div style="display:flex;justify-content:space-between;align-items:baseline">
+                <div style="font-size:10.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--cyan-dark)">
+                    Rute hari ini
+                </div>
+                <div class="tiny" style="font-weight:800;color:var(--cyan-dark)">{{ $planDone }}/{{ $planTotal }}</div>
+            </div>
+            <div style="font-size:16px;font-weight:800;margin-top:6px;line-height:1.3">
+                {{ $planNext ? $planNext->customer_name : 'Semua toko sudah dikunjungi' }}
+            </div>
+            <div class="tiny muted" style="margin-top:3px">
+                {{ $planNext ? 'Toko berikutnya · urutan ' . $planNext->position : 'Tekan buka rute untuk menutup hari ini' }}
+            </div>
+            <a class="btn btn-primary" href="{{ route('plan.show', $plan->id) }}" style="margin-top:12px">
+                <i class="bi bi-signpost-split"></i> Lanjutkan Rute
+            </a>
+        </div>
+    @else
+        <div class="ask" style="font-size:19px;font-weight:800;letter-spacing:-.4px;margin:6px 2px 4px">Mau visit hari ini?</div>
+        <div class="asksub" style="font-size:12.5px;color:var(--muted);margin:0 2px 16px;line-height:1.5">
+            Pilih salah satu. Sisanya kami yang atur.
+        </div>
+
+        <a class="big primary" href="{{ route('plan.new') }}">
+            <span class="ic"><i class="bi bi-signpost-split"></i></span>
+            <span>
+                <span class="t">Mulai Rute</span>
+                <span class="s">Kunjungi beberapa toko berurutan</span>
+            </span>
+            <i class="bi bi-chevron-right ch"></i>
+        </a>
+
+        <a class="big" href="{{ route('visit.create') }}">
+            <span class="ic"><i class="bi bi-shop"></i></span>
+            <span>
+                <span class="t">Visit Sekarang</span>
+                <span class="s">Satu toko saja, langsung catat</span>
+            </span>
+            <i class="bi bi-chevron-right ch"></i>
+        </a>
+    @endif
+
     <div style="display:flex;align-items:center;justify-content:space-between;margin:2px 4px 10px">
         <h2 style="font-size:13.5px;font-weight:800;margin:0">Visit terakhir</h2>
         <a class="tiny" style="font-weight:700" href="{{ route('visit.index') }}">Lihat semua</a>

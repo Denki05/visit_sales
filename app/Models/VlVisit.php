@@ -24,6 +24,14 @@ class VlVisit extends Model
         'gps_accuracy',
         'status',
         'submitted_to_ao_at',
+        'plan_item_id',
+        'visit_mode',
+        'is_extra',
+        'trust_score',
+        'trust_level',
+        'trust_flags',
+        'distance_to_customer',
+        'gps_samples',
     ];
 
     protected $casts = [

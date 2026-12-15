@@ -9,20 +9,20 @@
     .setrow .ic{width:38px;height:38px;border-radius:12px;background:var(--cyan-soft);color:var(--cyan-dark);
         display:flex;align-items:center;justify-content:center;font-size:17px;flex:0 0 38px}
     .setrow .t{font-size:13.5px;font-weight:800}
-    .setrow .s{font-size:11px;color:var(--muted);margin-top:2px}
+    .setrow .s{font-size:12px;color:var(--muted);margin-top:2px}
     .setrow .ch{margin-left:auto;color:#cbd5e1;font-size:14px}
-    .setrow button.val{margin-left:auto;border:0;background:var(--cyan-soft);color:var(--cyan-dark);
-        font-family:inherit;font-size:11.5px;font-weight:800;border-radius:9px;padding:8px 11px;cursor:pointer}
+    .setrow button.val{margin-left:auto;min-height:44px;min-width:52px;border:0;background:var(--cyan-soft);color:var(--cyan-dark);
+        font-family:inherit;font-size:12px;font-weight:800;border-radius:9px;padding:8px 11px;cursor:pointer}
     .setrow button.val:disabled{opacity:.5}
     .hint{background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;padding:11px 12px;
-        font-size:11.5px;color:#475569;line-height:1.5;margin:4px 0 12px}
+        font-size:12px;color:#475569;line-height:1.5;margin:4px 0 12px}
     .sec{font-size:12.5px;font-weight:800;margin:20px 2px 9px}
 </style>
 @endpush
 
 @section('content')
 <div class="topbar">
-    <a class="back" href="{{ route('home') }}"><i class="bi bi-arrow-left"></i></a>
+    <a class="back" href="{{ route('home') }}" aria-label="Kembali ke beranda"><i class="bi bi-arrow-left"></i></a>
     <div>
         <h1>Pengaturan</h1>
         <div class="sub">{{ session('name') }} · {{ session('username') }}</div>
@@ -30,13 +30,13 @@
 </div>
 
 <div class="page" style="padding-top:0">
-    <div class="sec" style="margin-top:4px">Titik awal rute</div>
+    <div class="sec" style="margin-top:4px">Lokasi awal rute</div>
 
     <div class="setrow">
         <div class="ic"><i class="bi bi-building"></i></div>
         <div>
             <div class="t">Kantor</div>
-            <div class="s" id="officeVal">{{ number_format($places['office']['lat'], 6, '.', '') }}, {{ number_format($places['office']['lng'], 6, '.', '') }}</div>
+            <div class="s" id="officeVal">Tersimpan · siap dipakai</div>
         </div>
         <button class="val" type="button" data-kind="office">Ubah</button>
     </div>
@@ -45,16 +45,14 @@
         <div class="ic"><i class="bi bi-house"></i></div>
         <div>
             <div class="t">Rumah</div>
-            <div class="s" id="homeVal">
-                {{ $places['home'] ? number_format($places['home']['lat'], 6, '.', '') . ', ' . number_format($places['home']['lng'], 6, '.', '') : 'Belum disimpan' }}
-            </div>
+            <div class="s" id="homeVal">{{ $places['home'] ? 'Tersimpan · siap dipakai' : 'Belum diatur' }}</div>
         </div>
-        <button class="val" type="button" data-kind="home">Simpan</button>
+        <button class="val" type="button" data-kind="home">{{ $places['home'] ? 'Ubah' : 'Atur' }}</button>
     </div>
 
     <div class="hint">
-        <i class="bi bi-info-circle"></i> Berdiri di titik yang mau disimpan, lalu tekan tombolnya.
-        Cukup sekali, dipakai setiap membuat rute.
+        <i class="bi bi-info-circle"></i> Berdiri di lokasi yang ingin disimpan, lalu tekan tombolnya.
+        Lokasi ini dipakai sebagai lokasi awal setiap membuat rute.
     </div>
 
     <div class="sec">Lainnya</div>
@@ -113,20 +111,19 @@
                     btn.disabled = false;
                     btn.textContent = 'Ubah';
                     if (d.success) {
-                        target.textContent = p.coords.latitude.toFixed(6) + ', ' + p.coords.longitude.toFixed(6)
-                            + ' · akurasi ±' + Math.round(p.coords.accuracy) + ' m';
+                        target.textContent = 'Tersimpan · ketepatan ±' + Math.round(p.coords.accuracy) + ' m';
                     } else {
-                        target.textContent = 'Gagal menyimpan titik.';
+                        target.textContent = 'Gagal menyimpan lokasi. Coba lagi.';
                     }
                 }).catch(function () {
                     btn.disabled = false;
                     btn.textContent = old;
-                    target.textContent = 'Gagal menyimpan. Periksa koneksi.';
+                    target.textContent = 'Gagal menyimpan lokasi. Periksa koneksi lalu coba lagi.';
                 });
             }, function () {
                 btn.disabled = false;
                 btn.textContent = old;
-                target.textContent = 'Lokasi ditolak atau gagal dibaca.';
+                target.textContent = 'Lokasi tidak terbaca. Pastikan izin lokasi aktif lalu coba lagi.';
             }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
         });
     });
@@ -136,7 +133,7 @@
         navigator.permissions.query({ name: 'geolocation' }).then(function (r) {
             perm.textContent = r.state === 'granted'
                 ? 'Aktif · lokasi bisa dibaca'
-                : (r.state === 'denied' ? 'Diblokir · aktifkan di pengaturan browser' : 'Belum diizinkan · akan diminta saat visit');
+                : (r.state === 'denied' ? 'Diblokir · aktifkan di pengaturan browser' : 'Belum diizinkan · akan diminta saat mencatat kunjungan');
         }).catch(function () { perm.textContent = 'Tidak bisa diperiksa di perangkat ini'; });
     } else {
         perm.textContent = 'Tidak bisa diperiksa di perangkat ini';

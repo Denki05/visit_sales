@@ -31,6 +31,7 @@
             <i class="bi bi-geo-alt-fill"></i>
         </div>
         <h1 style="font-size:23px;font-weight:800;letter-spacing:-.5px;margin:0">Mobile Visit</h1>
+        <div class="tiny muted" style="margin-top:6px">Gunakan akun AO atau APM Anda.</div>
     </div>
 
     @if($errors->any())
@@ -53,9 +54,9 @@
                 <input class="input" type="password" name="password" id="password"
                        placeholder=" " required autocomplete="current-password">
                 <label for="password">Password</label>
-                <button type="button" id="togglePass"
-                        style="position:absolute;right:12px;top:50%;transform:translateY(-50%);
-                               border:0;background:none;color:#94a3b8;font-size:17px;padding:4px">
+                <button type="button" id="togglePass" aria-label="Tampilkan password" aria-pressed="false"
+                        style="position:absolute;right:4px;top:50%;transform:translateY(-50%);
+                               border:0;background:none;color:#64748b;font-size:17px;width:44px;height:44px">
                     <i class="bi bi-eye"></i>
                 </button>
             </div>
@@ -67,7 +68,7 @@
     </form>
 
     <p class="tiny" style="text-align:center;color:#94a3b8;margin-top:28px">
-        Mobile Visit 1.0 · tidak menyimpan password
+        Mobile Visit 1.0 · password tidak disimpan di perangkat ini
     </p>
 </div>
 @endsection
@@ -80,9 +81,13 @@
         if (input.type === 'password') {
             input.type = 'text';
             icon.className = 'bi bi-eye-slash';
+            this.setAttribute('aria-label', 'Sembunyikan password');
+            this.setAttribute('aria-pressed', 'true');
         } else {
             input.type = 'password';
             icon.className = 'bi bi-eye';
+            this.setAttribute('aria-label', 'Tampilkan password');
+            this.setAttribute('aria-pressed', 'false');
         }
     });
 </script>

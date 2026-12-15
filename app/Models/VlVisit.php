@@ -112,10 +112,10 @@ class VlVisit extends Model
     public function getSourceLabelAttribute(): string
     {
         return [
-            self::SOURCE_EXISTING => 'Customer existing',
+            self::SOURCE_EXISTING => 'Customer Terdaftar',
             self::SOURCE_PROSPECT => 'Prospek',
-            self::SOURCE_MANUAL => 'Customer baru',
-        ][$this->customer_source] ?? 'Customer';
+            self::SOURCE_MANUAL => 'Calon Prospek',
+        ][$this->customer_source] ?? 'Customer Terdaftar';
     }
 
     /**

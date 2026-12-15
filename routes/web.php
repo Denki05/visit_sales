@@ -51,6 +51,7 @@ Route::middleware(['auth.user', 'ao.only'])->group(function () {
 
     Route::get('/sekitar', 'MappingController@nearby')->name('nearby');
     Route::get('/sekitar/data', 'MappingController@nearbyData')->name('nearby.data');
+    Route::get('/rencana', 'MappingController@planHistory')->name('plan.index');
     Route::get('/rencana/baru', 'MappingController@planNew')->name('plan.new');
     Route::get('/rencana/customers', 'MappingController@planCustomers')->name('plan.customers');
     Route::post('/rencana', 'MappingController@planStore')->name('plan.store');

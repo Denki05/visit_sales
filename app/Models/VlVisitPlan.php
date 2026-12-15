@@ -31,4 +31,18 @@ class VlVisitPlan extends Model
     {
         return $this->items->firstWhere('status', 'pending');
     }
+
+    public function getPlanDateLabelAttribute(): string
+    {
+        $months = [
+            1 => 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+            'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+        ];
+
+        if (!$this->plan_date) {
+            return '-';
+        }
+
+        return $this->plan_date->format('d') . ' ' . $months[(int) $this->plan_date->format('n')] . ' ' . $this->plan_date->format('Y');
+    }
 }

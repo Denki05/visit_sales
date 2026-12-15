@@ -13,6 +13,145 @@ Uji visual penuh di perangkat (kamera asli) belum dilakukan.
 
 ## Visit Light (`visit_sales`)
 
+### Pembaruan UI/UX — 15 Desember 2026
+
+Perubahan lokal pada view, belum di-commit:
+
+- Fondasi tampilan dipadatkan dengan kartu dan navigasi ala aplikasi mobile;
+  tombol dan sejumlah kontrol penting memiliki tinggi minimum 44 px. Warna,
+  indikator fokus, ukuran teks sekunder, dan navigasi aktif disesuaikan.
+- Login: tombol tampil/sembunyi password diberi nama aksesibel dan area
+  sentuh 44 × 44 px. Ikon banner pemasangan PWA memakai URL aset aplikasi.
+- Daftar visit: label filter mencerminkan sumber customer, pesan hasil kosong
+  dibedakan dari daftar yang belum memiliki kunjungan, dan warna badge draft
+  mengikuti label status. Pencarian mempertahankan filter ketika dihapus.
+- Pencarian customer: pilihan prospek menggunakan nilai yang diterima form
+  visit; respons pencarian lama diabaikan dan status tab dapat dibaca
+  teknologi bantu.
+- Check-in dan form: progres menjadi dua langkah; pesan lokasi tidak lagi
+  menjanjikan lokasi tersimpan. Foto ditandai wajib, tombol hapus foto
+  diberi nama aksesibel, dan kesalahan simpan ditampilkan terpisah dari
+  status foto. Tautan detail di layar selesai memakai URL respons server.
+- Customer baru: tombol menegaskan bahwa hasilnya visit dan draft prospek;
+  isian toko dan foto diberi judul kelompok.
+- Rencana rute: pilihan toko dapat dioperasikan sebagai tombol, pilihan
+  dipulihkan dari input sebelumnya saat validasi gagal, dan batas 40 customer
+  terdaftar serta 5 toko baru diberi umpan balik. Rute menjelaskan urutan
+  otomatis dan meminta konfirmasi sebelum selesai; panel toko sekitar
+  menjelaskan bahwa toko tambahan ditempatkan di akhir rute.
+- Detail visit menyatakan saat lokasi tidak tercatat; kontrol filter peta,
+  pengaturan, dan panel toko sekitar mendapat penyesuaian area sentuh atau
+  aksesibilitas.
+
+**Pemeriksaan yang tercatat:** kompilasi dan sintaks 17 view Blade serta
+sintaks 12 skrip inline lulus. Uji terfokus skrip pencarian prospek dan layar
+selesai lulus; test pengalihan tamu lulus (1 test, 2 assertion). Halaman login
+lokal terbuka dan tombol tampil/sembunyi password diuji. Pemeriksaan skrip
+terfokus bukan uji alur penuh melalui browser dan server.
+
+**Belum diverifikasi:** tampilan dan interaksi halaman visit dan rute setelah
+login, termasuk kamera, GPS, penyimpanan nyata, keyboard/pembaca layar, serta
+layout HP, tablet, dan laptop. Pengujian visual penuh di perangkat tetap perlu
+sebelum perubahan dinyatakan siap digunakan di lapangan.
+
+### Penyempurnaan UI/UX P0/P1/P2 — 15 Desember 2026
+
+Perubahan lokal lanjutan, belum di-commit:
+
+- **P0 — Rute dapat langsung mencatat toko di luar urutan.** Tombol
+  "Catat toko lain" di rute membuka bottom sheet tiga tab: cari customer,
+  toko baru (calon prospek), dan toko sekitar (GPS). Setiap baris rute punya
+  aksi "Catat" dan "Lewati"; rute kosong/selesai punya ajakan yang jelas.
+  Semua kunjungan dari rute membawa `plan_id`, sehingga toko yang disimpan
+  tetap tercatat di rute tersebut (termasuk toko tambahan).
+- **P0 — Satu layar selesai untuk semua alur.** `partials/done-screen.blade.php`
+  dipakai form customer existing dan calon prospek. Setelah simpan, layar
+  menampilkan toko berikutnya + "Lanjut ke toko berikutnya" (atau pesan rute
+  selesai + "Kembali ke rute"), tautan detail dengan `from_plan`, dan opsi
+  selesai untuk hari ini. `nextAfterSave()` memakai `plan_id` sebagai
+  cadangan untuk kunjungan tambahan.
+- **P0 — GPS check-in tidak diminta dua kali.** Check-in mengukur GPS sekali,
+  meneruskan `gps_latitude/gps_longitude/gps_accuracy` ke form, lalu form
+  mengunci lokasi terisi (tanpa watchPosition kedua). Tombol "Ya, saya di
+  toko ini" nonaktif sampai pengukuran/jarak selesai atau gagal.
+- **P0 — Banner PWA tidak mengganggu alur tugas.** Banner disembunyikan di
+  layar tanpa navigasi (login, pilih toko, konfirmasi lokasi, form, calon
+  prospek, buat rute), diletakkan di atas bottom nav, dan memberi jeda 24 jam
+  setelah terlihat. Panduan install memakai bottom sheet non-blocking.
+- **P1 — Navigasi dan konteks.** Bottom nav menjadi Beranda / Kunjungan /
+  Rute (Pengaturan lewat avatar beranda); rute aktif hari ini dibuka langsung
+  dari tab Rute. Tombol kembali mempertahankan konteks (detail → rute bila
+  dari rute, form → rute/konfirmasi, calon prospek → rute). Detail menyediakan
+  "Catat Kunjungan Lagi" untuk toko yang sama. Pencarian dan tab pilihan toko
+  dipulihkan dari `sessionStorage`.
+- **P1 — Konfirmasi non-blocking dan riwayat.** `window.vlConfirm()` (bottom
+  sheet) menggantikan `confirm()` untuk lewati toko, selesaikan rute, dan
+  peringatan rute aktif saat membuat rute baru. Halaman **Riwayat Rute**
+  (`/rencana`, `plan_index.blade.php`) menampilkan rute terakhir beserta
+  progres. Switch `allow_extra` yang menyesatkan dihapus; rute baru
+  menjelaskan batas 60 toko yang ditampilkan dan kegagalan muat wilayah
+  provinsi/kota.
+- **P1 — Detail dan istilah.** Detail kunjungan memiliki lightbox foto
+  (tutup via ×/Escape/ketuk latar), tombol batalkan tetap terkonfirmasi
+  inline, dan istilah diseragamkan: Kunjungan, Calon Prospek, Rute,
+  "Konfirmasi Lokasi", filter "Customer Terdaftar"/"Calon Prospek".
+- **P2 — Keterbacaan dan area sentuh.** Ukuran badge/meta/pil/teks bantu
+  dinaikkan, gaya pil/chip/judul bagian disatukan di layout, kontrol zoom peta
+  dan target sentuh diperbesar, serta pencarian punya tinggi input memadai.
+
+**Pemeriksaan yang tercatat (15 Desember 2026):** `php -l` pada
+`VisitController`, `MappingController`, `VlVisit`, dan `routes/web.php` lulus;
+semua view Blade terkompilasi. Uji browser headless Edge (viewport 390×844,
+CDP) mencakup beranda, daftar kunjungan, pilih toko, riwayat rute, buat rute,
+rute hari ini, konfirmasi lokasi, form, calon prospek, pengaturan titik,
+toko sekitar, dan detail kunjungan: tidak ada exception JS aplikasi; navigasi
+aktif sesuai; banner PWA tersembunyi di layar tugas dan tepat di atas bottom
+nav pada beranda/rute; tab pencarian & `sessionStorage` pulih; sheet
+konfirmasi buka/tutup tanpa reload; pencarian "Catat toko lain" menghasilkan
+tautan form dengan `plan_id` dan tab Toko Baru menuju calon prospek;
+GPS check-in terisi ke form dan form menampilkan "Lokasi terkunci"; tiga
+kondisi layar selesai (ada toko berikutnya, rute selesai, tanpa rute) benar;
+lightbox detail buka/tutup; tombol kembali detail mengikuti `from_plan`.
+Uji simpan nyata via HTTP (multipart foto) mengembalikan JSON
+`success=true`, `visit_name`, dan `next` rute (1/1 selesai); data uji,
+foto, dan status rute sudah dibersihkan kembali ke baseline.
+
+**Belum diverifikasi:** kamera/GPS perangkat nyata, pembaca layar, tata
+letak tablet/laptop, serta unggah ke produksi. Daftar file produksi agar
+disusun per fungsi sebelum deploy.
+
+### Tindak lanjut uji user awam — 15 Desember 2026
+
+- **Beranda disederhanakan.** Chip "AO" dihapus untuk akun AO; dua kartu
+  angka diganti satu baris "N kunjungan hari ini". Kartu rute memakai bahasa
+  awam: "Rute hari ini", "N dari M toko selesai", "Toko berikutnya", dan
+  tombol utama langsung ke toko berikutnya ("Mulai dari …" bila belum ada
+  kunjungan, "Lanjut ke …" bila sudah ada). Tombol kedua menjadi
+  "Catat toko lain" dengan keterangan "Untuk toko yang tidak ada di rute hari
+  ini."; tautan "Riwayat rute" diganti "Lihat semua rute" dan ditempatkan
+  dekat aksi rute. Rute yang semua tokonya sudah dikunjungi menampilkan pesan
+  selesai + "Buka rute".
+- **Layar selesai menjadi popup bottom sheet.** Tidak lagi mengambil alih
+  satu halaman penuh; latar halaman tetap terlihat gelap di belakang. Isi
+  menyesuaikan konteks: bila ada toko berikutnya → "Berikutnya: Toko X" +
+  progres "N dari M toko selesai" (hanya untuk kunjungan dari rute) + tombol
+  utama "Lanjut ke Toko X" yang langsung membuka form/konfirmasi toko
+  berikutnya (`next_url` dari `nextAfterSave()`), tautan detail, dan
+  "Selesai untuk hari ini". Bila rute selesai → pesan "Semua toko di rute
+  hari ini sudah selesai." + "N dari M toko selesai" + tombol utama "Selesai"
+  ke beranda. Kunjungan di luar rute tidak menampilkan progres rute.
+
+**Pemeriksaan yang tercatat (tindak lanjut):** lint `VisitController` dan
+kompilasi seluruh Blade lulus. Uji browser headless Edge (390×844) pada
+popup: posisi bottom sheet menempel bawah (tinggi 406 px, radius atas 22 px),
+state rute dengan toko berikutnya, rute selesai, kunjungan tambahan, dan tanpa
+rute tampil sesuai; progres/aksi utama/tautan detail benar. Beranda diuji
+dengan rencana sementara (aktif 0 dari 2, tombol langsung ke form toko
+berikutnya, dan state semua selesai) lalu rencana sementara dihapus; data uji
+pribadi di database tidak diubah. Payload `nextAfterSave()` juga diuji via
+reflection: `from_plan`, `next_url` (calon prospek → `visit.manual`),
+`done`, dan `total` benar.
+
 - **Login AO** — `App\Services\UserApiService` + `Auth\LoginController`.
   Ambil `GET {USER_API_URL}/superusers` dengan `X-API-KEY`, cocokkan
   username lalu `password_verify()`. Tidak ada tabel user lokal.
@@ -79,6 +218,112 @@ Uji visual penuh di perangkat (kamera asli) belum dilakukan.
 - **Waktu** — timestamp DB tetap UTC; `visit_date`, tanggal File Doctor,
   dan watermark dihitung dengan `Asia/Jakarta`.
 - **HTTP client** — cURL (`App\Support\Http`), tidak bergantung pada Guzzle.
+
+### Penyamaan bahasa UI awam lintas modul — 15 Desember 2026
+
+Perubahan lokal pada view/controller, belum di-commit. Tidak mengubah
+validasi, aturan foto, status, atau logika bisnis.
+
+- Istilah disamakan: `Customer existing` → `Customer Terdaftar`, `titik`
+  → `lokasi`, `visit` → `kunjungan` pada teks yang terlihat pengguna,
+  termasuk manifest PWA dan banner pasang aplikasi (`Pasang`, `Cara pasang`).
+- Halaman login diberi keterangan akun AO/APM dan penjelasan password tidak
+  disimpan di perangkat.
+- Beranda: tombol `Pengaturan` kini berupa pil berikon + label (sebelumnya
+  hanya inisial), tarikh memakai tanggal WIB, progres rute dan pesan rute
+  selesai/kosong dibedakan, pesan akun APM diperjelas.
+- Pilih toko: tab menjadi `Customer Terdaftar`/`Prospek`, kode ID mentah
+  dihapus dari hasil, petunjuk pencarian mengikuti tab aktif.
+- Daftar kunjungan: pagination bawaan berbahasa Inggris diganti partial
+  `partials/pagination.blade.php` (`Sebelumnya` / `Halaman X dari Y` /
+  `Berikutnya`), tombol hapus pencarian diperbesar ke 44 px.
+- Form kunjungan: kode toko mentah dan badge berulang dihapus; koordinat
+  mentah tidak lagi ditampilkan (status lokasi memakai `Ketepatan ±X m`).
+  Saat lokasi sudah diambil di Konfirmasi Lokasi, checkbox lokasi dikunci
+  dan diberi penjelasan agar tidak terhapus tanpa sengaja. Panduan foto
+  tidak lagi menyebut `watermark`/`dikompres`.
+- Konfirmasi lokasi & toko baru: `titik toko` → `lokasi toko`, `Akurasi`
+  → `Ketepatan`, penomoran langkah ganda di form toko baru dihapus, tombol
+  simpan menjadi `Simpan Kunjungan`, dan informasi prospek disederhanakan.
+- Detail kunjungan: kode ditampilkan sebagai `Kode toko ...`, lokasi
+  memakai tombol `Buka peta` tanpa koordinat mentah, pesan batal/prospek
+  dan konfirmasi batal disederhanakan. Pesan error pembatalan di controller
+  ikut disesuaikan.
+- Rute: progres `X dari Y toko dikunjungi` konsisten di beranda, riwayat,
+  dan halaman rute; status `Sekarang` didahulukan dari `Toko baru`;
+  istilah `Ada lokasi`/`Belum ada lokasi`, tab panel `Cari toko/Toko baru/
+  Sekitar`, tautan `Semua rute`, dan konfirmasi lewati/selesai diperjelas.
+  Layar selesai (bottom sheet) menampilkan jumlah toko `dilewati` bila ada.
+- Toko di sekitar & Pengaturan: label jarak ditambah, pesan perluasan
+  pencarian dan pesan lokasi belum tersimpan diperjelas; Pengaturan memakai
+  `Lokasi awal rute`, status `Tersimpan · siap dipakai`/`Belum diatur`
+  tanpa koordinat mentah, tombol `Ubah`/`Atur`, serta pesan izin membuat
+  rute.
+
+**Verifikasi:** `php -l` 5 file PHP lulus; kompilasi seluruh Blade lulus;
+10 halaman utama (beranda, daftar, pilih toko, toko baru, rute baru, rute,
+sekitar, pengaturan, detail kunjungan, check-in/form) merespons 200 dengan
+sesi uji; 25 skrip inline dari halaman ter-render lulus `vm.Script`; partial
+pagination diuji multi-halaman dan satu halaman; headless Edge (DOM dump)
+memastikan pil `Pengaturan`, tab `Customer Terdaftar/Prospek`, serta teks
+`N toko terdaftar · M sudah punya lokasi` dan tag `Ada/Belum ada lokasi`
+ter-render; pengujian prefill lokasi memastikan checkbox lokasi `disabled`
+dan panduan terkunci tampil. Data/plan pengguna tidak diubah dan sesi uji
+sementara dibersihkan.
+
+**Belum diverifikasi:** tampilan di perangkat nyata (kamera, GPS), pembaca
+layar, dan unggah ke produksi.
+
+### Beranda, kunjungan, dan rute — 15 Desember 2026
+
+Perubahan lokal, belum di-commit:
+
+- Beranda: daftar `Kunjungan terakhir` diganti grafik batang 7 hari
+  (Senin–Minggu berjalan, WIB) dengan jumlah bulan ini di judul seksi dan
+  satu baris ringkas `Terakhir: <toko>` di bawah grafik. Data dihitung di
+  `HomeController`; tidak ada library chart baru.
+- Daftar kunjungan: filter menjadi empat tab `Semua / Terdaftar / Prospek /
+  Calon Prospek`, masing-masing memetakan `customer_source` (`existing`,
+  `prospect`, `manual`). Pencarian dan pagination mempertahankan tab aktif.
+  Label `Terdaftar` disamakan dengan tab pemilih toko dan chip sumber.
+- Pemisahan riwayat: daftar kunjungan hanya menampilkan kunjungan; strip
+  `Rute terakhir` dihapus dari menu Kunjungan. Riwayat rute menjadi isi
+  tab `Rute` di navigasi bawah (`/rencana`) sehingga satu objek punya satu
+  riwayat.
+- Perbaikan layout: Bootstrap `.card` memakai `flex-direction: column`
+  sehingga kartu kunjungan, kartu `Terakhir`, kartu hasil pencarian rute,
+  `note-card`, `gps-row`, dan kartu toko baru tampil bertumpuk. Arah flex
+  dikembalikan ke `row` pada elemen-elemen tersebut.
+- Kartu kunjungan dirapikan: badge status sejajar judul dan baris meta
+  `tanggal · sumber`.
+- Detail kunjungan tidak lagi memuat tombol `Catat Kunjungan Lagi` dan
+  `Lihat Daftar Kunjungan`; navigasi hanya lewat panah kembali yang
+  mengikuti konteks (`from_plan`, `ref=home`, atau daftar kunjungan).
+- `Buat Rute`: daftar toko dibatasi tinggi (`46vh`, scroll internal) agar
+  tambah toko baru, toko sekitar, dan semua rute tetap terlihat.
+- Riwayat rute: kartu disamakan dengan kartu kunjungan (label tanggal
+  `15 Des 2026`, badge status sejajar judul, lokasi awal, bar progres, dan
+  jumlah toko dikunjungi). `plan_date_label` ditambahkan di model.
+- Detail rute: teks progres dipindah ke atas bar agar tidak terpotong,
+  seksi berganti menjadi `Toko di rute ini`, dan toko yang sedang
+  dikunjungi diberi latar cyan. Panah kembali mengikuti konteks
+  (`ref=visit`, `ref=plans`, `ref=show&id`, atau beranda).
+- Navigasi `Rute` di bawah selalu menuju daftar rute `Rute` (bukan form
+  buat rute dan bukan rute aktif), layaknya tab `Kunjungan`. Halaman ini
+  adalah akar tab sehingga tidak memakai panah kembali, kecuali dibuka
+  dari detail rute, Buat Rute, atau daftar kunjungan.
+- Label aksi disamakan: `Buat Rute` untuk form rute, `Semua rute` /
+  `Semua kunjungan` untuk tautan riwayat. Alur pilih toko membawa `ref`
+  (`home`/`visits`) sampai form dan konfirmasi lokasi sehingga panah
+  kembali konsisten, termasuk setelah simpan.
+
+**Verifikasi:** `php -l` controller lulus, kompilasi Blade lulus, halaman
+beranda, kunjungan, dan rute merespons 200; tautan navigasi bawah
+`/home`, `/visit`, `/rencana`; `ref` kembali terverifikasi pada picker,
+konfirmasi lokasi, form, calon prospek, dan toko sekitar; pengukuran CDP
+pada viewport 390 px menunjukkan `scrollWidth = 390` (tanpa overflow),
+empat tab masing-masing 85 px, grafik 7 batang, dan kartu kunjungan
+`flex-direction: row`.
 
 ## AO (`taskManagement`)
 

@@ -46,10 +46,26 @@ class MappingController extends Controller
 
     public function nearby()
     {
+        $planId = request('plan');
+        $fromNew = request('ref') === 'new';
+
+        if ($planId) {
+            $backUrl = route('plan.show', $planId);
+            $backLabel = 'Kembali ke rute';
+        } elseif ($fromNew) {
+            $backUrl = route('plan.new');
+            $backLabel = 'Kembali ke Buat Rute';
+        } else {
+            $backUrl = route('home');
+            $backLabel = 'Kembali ke beranda';
+        }
+
         return view('mapping.nearby', [
             'options' => config('visit_light.nearby_options_m'),
             'default' => config('visit_light.nearby_default_m'),
-            'planId' => request('plan'),
+            'planId' => $planId,
+            'backUrl' => $backUrl,
+            'backLabel' => $backLabel,
         ]);
     }
 
@@ -91,9 +107,68 @@ class MappingController extends Controller
         ]);
     }
 
-    public function planNew()
+    public function planNew(Request $request)
     {
-        return view('mapping.plan_new', ['places' => $this->placePoints()]);
+        $activePlan = VlVisitPlan::with('items')
+            ->where('username', $this->username())
+            ->where('plan_date', Carbon::today('Asia/Jakarta')->toDateString())
+            ->where('status', 'active')
+            ->orderByDesc('id')
+            ->first();
+
+        $ref = $request->query('ref');
+        $fromShow = $ref === 'show' ? $request->query('id') : null;
+
+        if ($fromShow) {
+            $backUrl = route('plan.show', $fromShow);
+            $backLabel = 'Kembali ke rute';
+        } elseif ($ref === 'plans') {
+            $backUrl = route('plan.index');
+            $backLabel = 'Kembali ke daftar rute';
+        } else {
+            $backUrl = route('home');
+            $backLabel = 'Kembali ke beranda';
+        }
+
+        return view('mapping.plan_new', [
+            'places' => $this->placePoints(),
+            'activePlan' => $activePlan,
+            'backUrl' => $backUrl,
+            'backLabel' => $backLabel,
+        ]);
+    }
+
+    public function planHistory(Request $request)
+    {
+        $plans = VlVisitPlan::with('items')
+            ->where('username', $this->username())
+            ->orderByDesc('plan_date')
+            ->orderByDesc('id')
+            ->limit(30)
+            ->get();
+
+        $ref = $request->query('ref');
+        $fromShow = $ref === 'show' ? $request->query('id') : null;
+
+        if ($fromShow) {
+            $backUrl = route('plan.show', $fromShow);
+            $backLabel = 'Kembali ke rute';
+        } elseif ($ref === 'visit') {
+            $backUrl = route('visit.index');
+            $backLabel = 'Kembali ke daftar kunjungan';
+        } elseif ($ref === 'new') {
+            $backUrl = route('plan.new');
+            $backLabel = 'Kembali ke Buat Rute';
+        } else {
+            $backUrl = null;
+            $backLabel = null;
+        }
+
+        return view('mapping.plan_index', [
+            'plans' => $plans,
+            'backUrl' => $backUrl,
+            'backLabel' => $backLabel,
+        ]);
     }
 
     public function planCustomers()
@@ -138,14 +213,14 @@ class MappingController extends Controller
 
         if ($kind === 'current') {
             if (!isset($data['start_lat'], $data['start_lng'])) {
-                return back()->withInput()->withErrors(['start_kind' => 'Lokasi Anda belum terbaca. Aktifkan GPS atau pilih Kantor/Rumah.']);
+                return back()->withInput()->withErrors(['start_kind' => 'Lokasi Anda belum terbaca. Aktifkan izin lokasi atau pilih Kantor/Rumah.']);
             }
-            $start = ['label' => 'Lokasi saya saat ini', 'lat' => (float) $data['start_lat'], 'lng' => (float) $data['start_lng']];
+            $start = ['label' => 'Lokasi saya sekarang', 'lat' => (float) $data['start_lat'], 'lng' => (float) $data['start_lng']];
         } else {
             $start = $places[$kind] ?? null;
 
             if (!$start) {
-                return back()->withInput()->withErrors(['start_kind' => 'Titik Rumah belum disimpan. Simpan dulu di Atur Titik Awal.']);
+                return back()->withInput()->withErrors(['start_kind' => 'Lokasi Rumah belum disimpan. Atur dulu di Pengaturan.']);
             }
         }
 
@@ -225,14 +300,29 @@ class MappingController extends Controller
         return redirect()->route('plan.show', $plan->id);
     }
 
-    public function planShow($id)
+    public function planShow($id, Request $request)
     {
         $plan = VlVisitPlan::with('items')->where('username', $this->username())->findOrFail($id);
         $summary = app(\App\Services\RouteService::class)->summary($plan);
 
+        $ref = $request->query('ref');
+
+        if ($ref === 'visit') {
+            $backUrl = route('visit.index');
+            $backLabel = 'Kembali ke daftar kunjungan';
+        } elseif ($ref === 'plans') {
+            $backUrl = route('plan.index');
+            $backLabel = 'Kembali ke daftar rute';
+        } else {
+            $backUrl = route('home');
+            $backLabel = 'Kembali ke beranda';
+        }
+
         return view('mapping.plan_show', [
             'plan' => $plan,
             'summary' => $summary,
+            'backUrl' => $backUrl,
+            'backLabel' => $backLabel,
         ]);
     }
 

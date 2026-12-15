@@ -1,12 +1,18 @@
 @extends('layouts.app')
 
-@section('title', 'Daftar Visit — Mobile Visit')
+@section('title', 'Daftar Kunjungan — Mobile Visit')
+
+@push('head')
+<style>
+    .seg-4 a{font-size:11.5px;padding:6px 4px;line-height:1.25}
+</style>
+@endpush
 
 @section('content')
 <div class="topbar">
     <div>
-        <h1>Visit</h1>
-        <div class="sub">{{ $visits->total() }} kunjungan tercatat</div>
+        <h1>Kunjungan</h1>
+        <div class="sub">{{ $visits->total() }} kunjungan</div>
     </div>
 </div>
 
@@ -14,15 +20,17 @@
     <form method="GET" action="{{ route('visit.index') }}">
         <div class="search">
             <i class="bi bi-search"></i>
-            <input type="text" name="q" value="{{ $q }}" placeholder="Cari customer atau keterangan...">
+            <input type="text" name="q" value="{{ $q }}" aria-label="Cari nama toko atau keterangan" placeholder="Cari nama toko atau keterangan...">
+            <input type="hidden" name="status" value="{{ $status }}">
             @if($q !== '')
-                <a href="{{ route('visit.index') }}" class="muted"><i class="bi bi-x-circle"></i></a>
+                <a href="{{ route('visit.index', ['status' => $status]) }}" class="clear" aria-label="Hapus pencarian"><i class="bi bi-x-circle"></i></a>
             @endif
         </div>
-        <div class="seg">
-            <a class="{{ $status === 'all' ? 'on' : '' }}" href="{{ route('visit.index', ['status' => 'all', 'q' => $q]) }}">Semua</a>
-            <a class="{{ $status === 'tersimpan' ? 'on' : '' }}" href="{{ route('visit.index', ['status' => 'tersimpan', 'q' => $q]) }}">Tersimpan</a>
-            <a class="{{ $status === 'draft' ? 'on' : '' }}" href="{{ route('visit.index', ['status' => 'draft', 'q' => $q]) }}">Draft AO</a>
+        <div class="seg seg-4">
+            <a class="{{ $status === 'all' ? 'on' : '' }}" href="{{ route('visit.index', ['status' => 'all', 'q' => $q]) }}" {{ $status === 'all' ? 'aria-current=page' : '' }}>Semua</a>
+            <a class="{{ $status === 'existing' ? 'on' : '' }}" href="{{ route('visit.index', ['status' => 'existing', 'q' => $q]) }}" {{ $status === 'existing' ? 'aria-current=page' : '' }}>Terdaftar</a>
+            <a class="{{ $status === 'prospect' ? 'on' : '' }}" href="{{ route('visit.index', ['status' => 'prospect', 'q' => $q]) }}" {{ $status === 'prospect' ? 'aria-current=page' : '' }}>Prospek</a>
+            <a class="{{ $status === 'draft' ? 'on' : '' }}" href="{{ route('visit.index', ['status' => 'draft', 'q' => $q]) }}" {{ $status === 'draft' ? 'aria-current=page' : '' }}>Calon Prospek</a>
         </div>
     </form>
 
@@ -37,15 +45,15 @@
     @empty
         <div class="card empty">
             <i class="bi bi-inbox"></i>
-            <div style="font-weight:700;color:#475569;margin-bottom:4px">Belum ada data</div>
-            <div class="tiny">Kunjungan yang Anda simpan akan muncul di sini.</div>
+            <div style="font-weight:700;color:#475569;margin-bottom:4px">{{ $q !== '' || $status !== 'all' ? 'Tidak ada hasil' : 'Belum ada kunjungan' }}</div>
+            <div class="tiny">{{ $q !== '' || $status !== 'all' ? 'Coba ubah pencarian atau filter.' : 'Kunjungan yang Anda simpan akan muncul di sini.' }}</div>
         </div>
     @endforelse
 
-    <div class="pagination-wrap">{{ $visits->links() }}</div>
+    <div class="pagination-wrap">{{ $visits->links('partials.pagination') }}</div>
 </div>
 
-<a class="fab" href="{{ route('visit.create') }}" aria-label="Visit baru">
+<a class="fab" href="{{ route('visit.create', ['ref' => 'visits']) }}" aria-label="Catat kunjungan baru">
     <i class="bi bi-plus-lg"></i>
 </a>
 @endsection

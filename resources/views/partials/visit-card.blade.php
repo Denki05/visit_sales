@@ -1,7 +1,6 @@
 @php
     $firstPhoto = $visit->photos->first();
-    $isDraft = $visit->customer_source === \App\Models\VlVisit::SOURCE_MANUAL;
-    $badgeClass = $isDraft ? 'b-draft' : 'b-ok';
+    $badgeClass = $visit->status_label === 'Draft AO' ? 'b-draft' : 'b-ok';
 @endphp
 <a class="card list-item" href="{{ route('visit.show', $visit->id) }}">
     <div class="thumb">
@@ -12,13 +11,13 @@
         @endif
     </div>
     <div class="li-body">
-        <div class="li-title">{{ $visit->customer_name }}</div>
+        <div class="li-top">
+            <div class="li-title">{{ $visit->customer_name }}</div>
+            <span class="badge-soft {{ $badgeClass }}">{{ $visit->status_label }}</span>
+        </div>
         <div class="li-meta">
             <i class="bi bi-calendar3"></i> {{ $visit->visit_date_label }}
-            <span>·</span> {{ $visit->source_label }}
-        </div>
-        <div style="margin-top:6px">
-            <span class="badge-soft {{ $badgeClass }}">{{ $visit->status_label }}</span>
+            <span class="dot"></span> {{ $visit->source_label }}
         </div>
     </div>
     <span class="chev"><i class="bi bi-chevron-right" style="font-size:13px"></i></span>

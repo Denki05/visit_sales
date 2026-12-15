@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Tidak Ada Koneksi - Mobile Visit')
+@section('title', 'Tidak Ada Koneksi — Mobile Visit')
 
 @php
     // Halaman ini dirender service worker saat offline, tanpa session.

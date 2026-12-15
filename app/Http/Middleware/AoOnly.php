@@ -20,8 +20,8 @@ class AoOnly
     {
         if (AccountType::isApm()) {
             return redirect()->route('home')->with('apm_notice',
-                'Akun APM sudah aktif, tetapi pencatatan kunjungan APM belum tersedia. '
-                . 'Fitur ini menunggu keputusan alur data APM.'
+                'Pencatatan kunjungan untuk akun APM belum tersedia. '
+                . 'Gunakan akun AO untuk mencatat kunjungan.'
             );
         }
 

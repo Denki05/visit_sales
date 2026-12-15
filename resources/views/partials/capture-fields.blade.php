@@ -1,9 +1,14 @@
 @php
     $oldNote = old('note');
+    $gpsPrefill = $gpsPrefill ?? [];
+    $preGpsLat = old('gps_latitude', $gpsPrefill['lat'] ?? '');
+    $preGpsLng = old('gps_longitude', $gpsPrefill['lng'] ?? '');
+    $preGpsAcc = old('gps_accuracy', $gpsPrefill['acc'] ?? '');
+    $hasPrefill = ($preGpsLat !== '' && $preGpsLng !== '');
 @endphp
 
 <div class="field">
-    <label>Foto kunjungan <span class="muted" style="font-weight:500">(1–3 foto)</span></label>
+    <label>Foto kunjungan <span class="muted" style="font-weight:500">(wajib, 1–3 foto)</span></label>
 
     <input type="file" id="photoInput" name="photos[]" accept="image/*" multiple style="display:none">
     <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none">
@@ -21,8 +26,8 @@
         <i class="bi bi-images"></i> Pilih dari Galeri
     </button>
 
-    <p class="tiny muted" style="margin:7px 0 0">Tombol <b>Ambil Foto</b> membuka kamera (foto langsung). Foto otomatis dikompres maks 2 MB dan diberi watermark waktu &amp; lokasi.</p>
-    <p class="tiny" id="photoStatus" style="margin:6px 0 0;display:none"></p>
+    <p class="tiny muted" style="margin:7px 0 0">Tombol <b>Ambil Foto</b> memotret langsung. Foto otomatis diperkecil dan diberi nama toko, waktu, serta lokasi.</p>
+    <p class="tiny" id="photoStatus" role="status" aria-live="polite" style="margin:6px 0 0;display:none"></p>
 </div>
 
 <div class="field">
@@ -33,20 +38,29 @@
     <div class="tiny muted" style="text-align:right;margin-top:5px"><span id="noteCount">{{ strlen((string) $oldNote) }}</span> / 500</div>
 </div>
 
-<input type="hidden" name="gps_latitude" id="gpsLat" value="{{ old('gps_latitude') }}">
-<input type="hidden" name="gps_longitude" id="gpsLng" value="{{ old('gps_longitude') }}">
-<input type="hidden" name="gps_accuracy" id="gpsAcc" value="{{ old('gps_accuracy') }}">
+<input type="hidden" name="gps_latitude" id="gpsLat" value="{{ $preGpsLat }}">
+<input type="hidden" name="gps_longitude" id="gpsLng" value="{{ $preGpsLng }}">
+<input type="hidden" name="gps_accuracy" id="gpsAcc" value="{{ $preGpsAcc }}">
 <input type="hidden" name="gps_samples" id="gpsSamples" value="{{ old('gps_samples') }}">
 <input type="hidden" name="client_time_ms" id="clientTime" value="">
 <input type="hidden" name="photo_meta" id="photoMeta" value="">
 
 <div class="field" style="margin-top:14px">
-    <label for="gpsEnable" style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;margin:0">
+    <label for="gpsEnable" style="display:flex;align-items:flex-start;gap:10px;cursor:{{ $hasPrefill ? 'default' : 'pointer' }};margin:0">
         <input type="checkbox" id="gpsEnable" data-auto="{{ !empty($gpsAuto ?? false) ? 1 : 0 }}" {{ !empty($gpsAuto ?? false) ? 'checked' : '' }}
+               @if($hasPrefill) disabled @endif
                style="width:18px;height:18px;margin:2px 0 0;accent-color:var(--cyan);flex:0 0 18px">
         <span>
             <span style="display:block;font-size:13px;font-weight:700;color:#334155">Tandai lokasi kunjungan</span>
-            <span class="tiny muted" style="display:block;margin-top:3px;font-weight:500">{{ !empty($gpsAuto ?? false) ? 'Dianjurkan untuk visit rencana/sekitar. Lokasi dicek otomatis terhadap titik toko.' : 'Opsional. Centang saat berada di lokasi; biarkan kosong bila form diisi lebih dulu.' }}</span>
+            <span class="tiny muted" style="display:block;margin-top:3px;font-weight:500">
+                @if($hasPrefill)
+                    Lokasi sudah diambil saat Konfirmasi Lokasi.
+                @elseif(!empty($gpsAuto ?? false))
+                    Disarankan. Lokasi dicek otomatis dengan lokasi toko.
+                @else
+                    Opsional. Centang saat berada di lokasi; biarkan kosong bila formulir diisi lebih dulu.
+                @endif
+            </span>
         </span>
     </label>
 </div>
@@ -55,10 +69,11 @@
     <i class="bi bi-geo-alt ic"></i>
     <div style="flex:1">
         <div class="t" id="gpsTitle">Mengambil lokasi...</div>
-        <div class="s" id="gpsSub">Izinkan akses lokasi untuk menandai titik kunjungan.</div>
+        <div class="s" id="gpsSub">Izinkan akses lokasi untuk menandai lokasi kunjungan.</div>
     </div>
     <i class="bi bi-arrow-repeat" id="gpsSpin" style="color:#94a3b8"></i>
 </div>
+<div class="alert-soft alert-err" id="saveError" role="alert" style="display:none;margin-top:12px"></div>
 
 @push('scripts')
 <script>
@@ -115,6 +130,7 @@
             var del = document.createElement('button');
             del.type = 'button';
             del.className = 'photo-del';
+            del.setAttribute('aria-label', 'Hapus foto ' + (index + 1));
             del.innerHTML = '<i class="bi bi-x"></i>';
             del.addEventListener('click', function () {
                 files.splice(index, 1);
@@ -223,7 +239,7 @@
             galleryBtn.disabled = true;
             galleryBtn.innerHTML = '<i class="bi bi-arrow-repeat"></i> Memproses...';
         }
-        setStatus('Mengompres foto...');
+        setStatus('Memproses foto...');
 
         var rejected = 0;
 
@@ -262,7 +278,7 @@
         if (!canRebuild) {
             setStatus('Browser tidak mendukung pemrosesan foto. Gunakan Chrome/Safari versi terbaru.', true);
         } else if (rejected > 0) {
-            setStatus(rejected + ' foto dilewati (bukan gambar atau tetap > 2 MB setelah dikompres).', true);
+            setStatus(rejected + ' foto dilewati karena bukan gambar atau ukurannya tetap terlalu besar.', true);
         } else {
             setStatus('');
         }
@@ -291,7 +307,7 @@
         spin.className = 'bi bi-arrow-repeat';
         spin.style.color = '#94a3b8';
         title.textContent = 'Mengambil lokasi...';
-        sub.textContent = 'Izinkan akses lokasi untuk menandai titik kunjungan.';
+        sub.textContent = 'Izinkan akses lokasi untuk menandai lokasi kunjungan.';
     }
 
     function gpsLocked(latitude, longitude, accuracy) {
@@ -301,8 +317,8 @@
         spin.className = 'bi bi-check-circle-fill';
         spin.style.color = '#16a34a';
         title.textContent = 'Lokasi terkunci';
-        sub.textContent = latitude + ', ' + longitude
-            + (accuracy !== '' && accuracy !== null ? ' · akurasi ±' + accuracy + ' m' : '');
+        sub.textContent = 'Sudah tercatat'
+            + (accuracy !== '' && accuracy !== null ? ' · ketepatan ±' + accuracy + ' m' : '');
     }
 
     function gpsFail(message) {
@@ -343,7 +359,7 @@
         if (gpsBusy) return;
 
         if (!navigator.geolocation) {
-            gpsFail('Perangkat tidak mendukung GPS. Kunjungan tetap bisa disimpan tanpa lokasi.');
+            gpsFail('Lokasi tidak tersedia di perangkat ini. Kunjungan tetap bisa disimpan tanpa lokasi.');
             return;
         }
 
@@ -366,7 +382,7 @@
                 gpsFail(errCode === 1
                     ? 'Akses lokasi ditolak. Aktifkan izin lokasi di pengaturan browser lalu centang lagi.'
                     : (samples.length
-                        ? 'Sinyal GPS lemah (akurasi > ' + MAX_ACC + ' m). Pindah ke tempat terbuka lalu centang lagi.'
+                        ? 'Sinyal lokasi lemah (ketepatan > ' + MAX_ACC + ' m). Pindah ke tempat terbuka lalu centang lagi.'
                         : 'Gagal mengambil lokasi. Kunjungan tetap bisa disimpan tanpa lokasi.'));
                 return;
             }
@@ -404,8 +420,8 @@
         }
     });
 
-    // Kembali dari validasi gagal: tampilkan koordinat yang sudah terkirim
-    // tanpa meminta GPS ulang.
+    // Kembali dari validasi gagal / check-in: tampilkan koordinat yang sudah
+    // terkirim tanpa meminta GPS ulang.
     if (lat.value !== '' && lng.value !== '') {
         gpsToggle.checked = true;
         gpsLocked(lat.value, lng.value, acc.value);
@@ -439,6 +455,13 @@
     if (form) {
         var submitBtn = form.querySelector('button[type="submit"]');
         var originalBtn = submitBtn ? submitBtn.innerHTML : '';
+        var saveError = document.getElementById('saveError');
+
+        function showSaveError(message) {
+            saveError.textContent = message;
+            saveError.style.display = 'block';
+            saveError.scrollIntoView({ block: 'center' });
+        }
 
         function lockUi(lock) {
             saving = lock;
@@ -460,15 +483,18 @@
 
             if (busy) {
                 setStatus('Tunggu proses foto selesai.', true);
+                status.scrollIntoView({ block: 'center' });
                 return;
             }
             var sent = (input.files && input.files.length) || (canRebuild && files.length);
             if (!sent) {
                 setStatus('Minimal satu foto kunjungan wajib diambil.', true);
+                status.scrollIntoView({ block: 'center' });
                 return;
             }
 
             setStatus('');
+            saveError.style.display = 'none';
             document.getElementById('photoMeta').value = JSON.stringify(files.map(function (f) {
                 return photoMeta.get(f) || { source: 'camera', age_min: 0 };
             }));
@@ -492,11 +518,10 @@
                 var body = res.body || {};
 
                 if (res.ok && body.success && body.redirect) {
-                    // Lepas dialog sebelum pindah ke halaman detail.
                     saving = false;
 
-                    if (body.next && typeof window.vlShowDone === 'function') {
-                        window.vlShowDone(body.next);
+                    if (typeof window.vlShowDone === 'function') {
+                        window.vlShowDone(body.next || null, body.redirect, body.visit_name || null);
                         return;
                     }
 
@@ -516,18 +541,17 @@
                 }
 
                 lockUi(false);
-                setStatus(
+                showSaveError(
                     firstError
                         || body.message
                         || (res.status === 419
                             ? 'Sesi habis. Muat ulang halaman lalu coba lagi.'
-                            : 'Gagal menyimpan visit (HTTP ' + res.status + '). Coba lagi.'),
-                    true
+                            : 'Gagal menyimpan kunjungan (HTTP ' + res.status + '). Coba lagi.')
                 );
             })
             .catch(function () {
                 lockUi(false);
-                setStatus('Koneksi terputus saat menyimpan. Coba lagi.', true);
+                showSaveError('Koneksi terputus saat menyimpan. Periksa daftar Kunjungan sebelum mencoba lagi.');
             });
         });
     }

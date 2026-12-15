@@ -36,6 +36,15 @@ class VisitController extends Controller
         return $item;
     }
 
+    private function resolvePlan($id)
+    {
+        if (!$id) {
+            return null;
+        }
+
+        return \App\Models\VlVisitPlan::where('username', (string) session('username'))->find($id);
+    }
+
     private function evaluateTrust(array $data, bool $isManual, $planItem): array
     {
         $lat = isset($data['gps_latitude']) ? (float) $data['gps_latitude'] : null;
@@ -99,11 +108,13 @@ class VisitController extends Controller
 
         $builder = VlVisit::with(['photos', 'prospect'])->visible()->owned();
 
-        if (in_array($status, ['tersimpan', 'draft'], true)) {
+        if (in_array($status, ['existing', 'prospect', 'draft'], true)) {
             if ($status === 'draft') {
                 $builder->where('customer_source', VlVisit::SOURCE_MANUAL);
+            } elseif ($status === 'prospect') {
+                $builder->where('customer_source', VlVisit::SOURCE_PROSPECT);
             } else {
-                $builder->where('customer_source', '!=', VlVisit::SOURCE_MANUAL);
+                $builder->where('customer_source', VlVisit::SOURCE_EXISTING);
             }
         }
 
@@ -124,9 +135,15 @@ class VisitController extends Controller
         ]);
     }
 
-    public function create()
+    public function create(Request $request)
     {
-        return view('visit.picker');
+        $fromVisits = $request->query('ref') === 'visits';
+
+        return view('visit.picker', [
+            'backUrl' => $fromVisits ? route('visit.index') : route('home'),
+            'backLabel' => $fromVisits ? 'Kembali ke daftar kunjungan' : 'Kembali ke beranda',
+            'ref' => $fromVisits ? 'visits' : 'home',
+        ]);
     }
 
     public function form(Request $request)
@@ -136,29 +153,43 @@ class VisitController extends Controller
             'customer_name' => 'required|string|max:255',
             'source' => 'required|in:existing,prospect',
             'plan_item_id' => 'nullable|integer',
+            'plan_id' => 'nullable|integer',
             'visit_mode' => 'nullable|in:bebas,terarah,longgar,cepat',
             'is_extra' => 'nullable|boolean',
+            'gps_latitude' => 'nullable|numeric|between:-90,90',
+            'gps_longitude' => 'nullable|numeric|between:-180,180',
+            'gps_accuracy' => 'nullable|numeric|min:0',
+            'ref' => 'nullable|in:home,visits',
         ]);
 
         $view = $request->query('step') === 'form' ? 'visit.form' : 'visit.checkin';
+        $plan = $this->resolvePlan($data['plan_id'] ?? null);
+        $checkin = $this->checkinContext($data['plan_item_id'] ?? null, $data['customer_id'], $plan);
 
         return view($view, [
             'customerId' => $data['customer_id'],
             'customerName' => $data['customer_name'],
             'source' => $data['source'],
+            'planId' => $checkin['plan'] ? $checkin['plan']->id : null,
             'planItemId' => $data['plan_item_id'] ?? null,
             'visitMode' => $data['visit_mode'] ?? 'cepat',
             'isExtra' => !empty($data['is_extra']),
-            'checkin' => $this->checkinContext($data['plan_item_id'] ?? null, $data['customer_id']),
+            'checkin' => $checkin,
+            'visitRef' => $data['ref'] ?? null,
+            'gpsPrefill' => [
+                'lat' => $data['gps_latitude'] ?? '',
+                'lng' => $data['gps_longitude'] ?? '',
+                'acc' => $data['gps_accuracy'] ?? '',
+            ],
         ]);
     }
 
     /**
      * Data untuk layar konfirmasi toko: jarak ke titik toko dan status rute.
      */
-    private function checkinContext($planItemId, $customerId): array
+    private function checkinContext($planItemId, $customerId, $fallbackPlan = null): array
     {
-        $ctx = ['distance' => null, 'plan' => null, 'item' => null, 'step' => 1, 'total' => 1];
+        $ctx = ['distance' => null, 'plan' => null, 'item' => null, 'step' => 1, 'total' => 1, 'address' => ''];
 
         $item = $planItemId ? VlVisitPlanItem::with('plan')->find($planItemId) : null;
 
@@ -167,6 +198,10 @@ class VisitController extends Controller
             $ctx['item'] = $item;
             $ctx['step'] = $item->position;
             $ctx['total'] = $item->plan->items()->count();
+            $ctx['address'] = (string) $item->address;
+        } elseif ($fallbackPlan) {
+            $ctx['plan'] = $fallbackPlan;
+            $ctx['total'] = $fallbackPlan->items()->count();
         }
 
         $target = null;
@@ -178,6 +213,10 @@ class VisitController extends Controller
         }
 
         $ctx['target'] = $target;
+
+        if ($ctx['address'] === '' && $target) {
+            $ctx['address'] = trim(($target['address'] ?? '') . ' ' . ($target['city'] ?? ''));
+        }
 
         return $ctx;
     }
@@ -224,11 +263,16 @@ class VisitController extends Controller
 
     public function manual(Request $request)
     {
+        $plan = $this->resolvePlan($request->query('plan_id'));
+
         return view('visit.manual', [
             'prefillName' => (string) $request->query('nama', ''),
             'prefillAddress' => (string) $request->query('alamat', ''),
+            'planId' => $plan ? $plan->id : null,
             'planItemId' => (int) $request->query('plan_item_id', 0),
             'visitMode' => (string) $request->query('visit_mode', 'cepat'),
+            'isExtra' => (bool) $request->query('is_extra', false),
+            'visitRef' => in_array($request->query('ref'), ['home', 'visits'], true) ? $request->query('ref') : null,
         ]);
     }
 
@@ -247,8 +291,10 @@ class VisitController extends Controller
             'client_time_ms' => 'nullable|numeric',
             'photo_meta' => 'nullable|string|max:2000',
             'plan_item_id' => 'nullable|integer',
+            'plan_id' => 'nullable|integer',
             'visit_mode' => 'nullable|in:bebas,terarah,longgar,cepat',
             'is_extra' => 'nullable|boolean',
+            'ref' => 'nullable|in:home,visits',
             'photos' => 'required|array|min:1|max:3',
             'photos.*' => 'required|image|mimes:jpeg,jpg,png,webp|max:2048',
             // Customer baru
@@ -372,48 +418,86 @@ class VisitController extends Controller
 
         // Form mengirim lewat fetch agar overlay loading bertahan selama
         // proses simpan; balas JSON + tujuan redirect.
-        $next = $this->nextAfterSave($visit);
+        $next = $this->nextAfterSave($visit, $this->resolvePlan($data['plan_id'] ?? null));
+
+        $showParams = ['id' => $visit->id];
+        if (!empty($data['ref'])) {
+            $showParams['ref'] = $data['ref'];
+        }
 
         if ($request->expectsJson()) {
             $request->session()->flash('saved', true);
 
             return response()->json([
                 'success' => true,
-                'message' => 'Visit tersimpan.',
-                'redirect' => route('visit.show', $visit->id),
+                'message' => 'Kunjungan tersimpan.',
+                'redirect' => route('visit.show', $showParams),
+                'visit_name' => $visit->customer_name,
                 'next' => $next,
             ]);
         }
 
-        return redirect()->route('visit.show', $visit->id)->with('saved', true);
+        return redirect()->route('visit.show', $showParams)->with('saved', true);
     }
 
     /**
      * Info toko berikutnya setelah kunjungan tersimpan, untuk layar "Selesai".
      */
-    private function nextAfterSave(VlVisit $visit): ?array
+    private function nextAfterSave(VlVisit $visit, $fallbackPlan = null): ?array
     {
-        if (!$visit->plan_item_id) {
+        $plan = null;
+
+        if ($visit->plan_item_id) {
+            $item = VlVisitPlanItem::with('plan')->find($visit->plan_item_id);
+
+            if ($item && $item->plan) {
+                $plan = $item->plan;
+            }
+        }
+
+        if (!$plan) {
+            $plan = $fallbackPlan;
+        }
+
+        if (!$plan) {
             return null;
         }
 
-        $item = VlVisitPlanItem::with('plan')->find($visit->plan_item_id);
-
-        if (!$item || !$item->plan) {
-            return null;
-        }
-
-        $plan = $item->plan;
         $items = $plan->items()->orderBy('position')->get();
         $next = $items->firstWhere('status', 'pending');
         $done = $items->where('status', 'visited')->count();
+        $nextUrl = null;
+
+        if ($next) {
+            $nextUrl = $next->isProspect()
+                ? route('visit.manual', [
+                    'nama' => $next->customer_name,
+                    'alamat' => $next->address,
+                    'plan_item_id' => $next->id,
+                    'plan_id' => $plan->id,
+                    'visit_mode' => $plan->mode,
+                    'is_extra' => 0,
+                ])
+                : route('visit.form', [
+                    'customer_id' => $next->customer_id,
+                    'customer_name' => $next->customer_name,
+                    'source' => 'existing',
+                    'plan_item_id' => $next->id,
+                    'plan_id' => $plan->id,
+                    'visit_mode' => $plan->mode,
+                    'is_extra' => 0,
+                ]);
+        }
 
         return [
             'plan_id' => $plan->id,
             'plan_url' => route('plan.show', $plan->id),
+            'from_plan' => $visit->plan_item_id !== null,
             'done' => $done,
             'total' => $items->count(),
+            'skipped' => $items->where('status', 'skipped')->count(),
             'next_name' => $next ? $next->customer_name : null,
+            'next_url' => $nextUrl,
             'next_label' => $next ? ($next->isProspect() ? 'Toko baru' : 'Toko berikutnya') : null,
         ];
     }
@@ -602,7 +686,7 @@ class VisitController extends Controller
         }
     }
 
-    public function show($id)
+    public function show($id, Request $request)
     {
         $visit = VlVisit::with('photos')->owned()->findOrFail($id);
 
@@ -616,10 +700,19 @@ class VisitController extends Controller
             && !$visit->prospect->trashed()
             && $visit->prospect->status === AoFastProspect::STATUS_DRAFT;
 
+        $fromPlan = $this->resolvePlan($request->query('from_plan'));
+        $fromHome = $request->query('ref') === 'home';
+
         return view('visit.show', [
             'visit' => $visit,
             'saved' => session('saved', false),
             'canCancel' => $canCancel,
+            'backUrl' => $fromPlan
+                ? route('plan.show', $fromPlan->id)
+                : ($fromHome ? route('home') : route('visit.index')),
+            'backLabel' => $fromPlan
+                ? 'Kembali ke rute'
+                : ($fromHome ? 'Kembali ke beranda' : 'Kembali ke daftar kunjungan'),
         ]);
     }
 
@@ -635,7 +728,7 @@ class VisitController extends Controller
         }])->owned()->findOrFail($id);
 
         if ($visit->customer_source !== VlVisit::SOURCE_MANUAL) {
-            return back()->withErrors(['cancel' => 'Kunjungan customer existing tidak bisa dibatalkan dari sini.']);
+            return back()->withErrors(['cancel' => 'Kunjungan customer terdaftar tidak bisa dibatalkan dari sini.']);
         }
 
         if ($visit->is_cancelled) {
@@ -658,7 +751,7 @@ class VisitController extends Controller
 
         if ($prospect->status !== AoFastProspect::STATUS_DRAFT) {
             return back()->withErrors([
-                'cancel' => 'Prospek sudah diajukan ke MIS. Pembatalan harus lewat modul AO/MIS.',
+                'cancel' => 'Data calon prospek sudah diajukan, jadi kunjungan ini tidak bisa dibatalkan dari sini. Hubungi tim AO.',
             ]);
         }
 

@@ -7,7 +7,7 @@
 <style>
     #nearMap{height:230px;border-radius:16px;border:1px solid var(--line);margin-bottom:12px;z-index:0}
     .chips{display:flex;gap:8px;margin-bottom:12px;overflow-x:auto}
-    .chip{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;
+    .chip{flex:0 0 auto;min-height:44px;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;
           font-size:13px;font-weight:700;color:#475569}
     .chip.on{background:var(--cyan);border-color:var(--cyan);color:#fff}
     .near-card{padding:14px;margin-bottom:10px}
@@ -19,24 +19,26 @@
     .info-box{border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.55;margin-bottom:12px;
               background:#f1f5f9;color:#334155}
     .info-box.warn{background:#fef3c7;color:#92400e}
+    .leaflet-touch .leaflet-bar a,.leaflet-bar a{width:44px!important;height:44px!important;line-height:44px!important;font-size:20px!important}
 </style>
 @endpush
 
 @section('content')
 <div class="topbar">
-    <a class="back" href="{{ $planId ? route('plan.show', $planId) : route('home') }}"><i class="bi bi-arrow-left"></i></a>
+    <a class="back" href="{{ $backUrl ?? route('home') }}" aria-label="{{ $backLabel ?? 'Kembali ke beranda' }}"><i class="bi bi-arrow-left"></i></a>
     <div>
         <h1>Toko di Sekitar Saya</h1>
-        <div class="sub">{{ $planId ? 'Sisipan di jalan (rencana tetap berjalan)' : 'Jalan bebas, pilih toko yang dekat' }}</div>
+        <div class="sub">Toko terdekat dari lokasi Anda saat ini</div>
     </div>
 </div>
 
 <div class="page" style="padding-top:0">
     <div class="info-box" id="status">Mengambil lokasi Anda... Izinkan akses lokasi bila diminta.</div>
 
+    <div class="tiny muted" style="margin:0 2px 6px;font-weight:700">Cari dalam jarak:</div>
     <div class="chips" id="chips">
         @foreach($options as $m)
-            <button type="button" class="chip {{ $m == $default ? 'on' : '' }}" data-r="{{ $m }}">
+            <button type="button" class="chip {{ $m == $default ? 'on' : '' }}" data-r="{{ $m }}" aria-pressed="{{ $m == $default ? 'true' : 'false' }}">
                 {{ $m >= 1000 ? ($m / 1000) . ' km' : $m . ' m' }}
             </button>
         @endforeach
@@ -49,6 +51,11 @@
     <button class="btn btn-ghost" type="button" id="refresh" style="margin-top:6px">
         <i class="bi bi-arrow-repeat"></i> Perbarui lokasi
     </button>
+
+    <a class="btn btn-soft" style="margin-top:10px"
+       href="{{ route('visit.manual', array_filter(['plan_id' => $planId, 'is_extra' => $planId ? 1 : null, 'visit_mode' => $planId ? 'longgar' : 'cepat'])) }}">
+        <i class="bi bi-shop"></i> Toko belum ada di daftar? Catat toko baru
+    </a>
 </div>
 @endsection
 
@@ -86,9 +93,11 @@
     function visitUrl(c) {
         var q = {
             customer_id: c.id, customer_name: c.name, source: 'existing',
-            visit_mode: PLAN ? 'longgar' : 'bebas', is_extra: PLAN ? 1 : 0
+            visit_mode: PLAN ? 'longgar' : 'bebas', is_extra: PLAN ? 1 : 0,
+            plan_id: PLAN || ''
         };
-        return FORM_URL + '?' + Object.keys(q).map(function (k) { return k + '=' + encodeURIComponent(q[k]); }).join('&');
+        return FORM_URL + '?' + Object.keys(q).filter(function (k) { return q[k] !== '' && q[k] !== null; })
+            .map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(q[k]); }).join('&');
     }
 
     function card(c) {
@@ -117,7 +126,7 @@
 
     function load() {
         if (!pos) return;
-        say('Mencari toko milik Anda dalam ' + fmt(radius) + '...');
+        say('Mencari toko dalam jarak ' + fmt(radius) + '...');
 
         fetch(DATA_URL + '?lat=' + pos.lat + '&lng=' + pos.lng + '&radius=' + radius, {
             headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin'
@@ -139,12 +148,14 @@
 
             var msg;
             if (!d.customers.length) {
-                msg = 'Tidak ada toko Anda yang punya titik lokasi dalam radius ini.';
+                msg = 'Tidak ada toko Anda yang punya lokasi tersimpan dalam jarak ini.';
+            } else if (d.widened) {
+                msg = 'Tidak ada toko pada jarak sebelumnya. Pencarian diperluas ke 2 km: ' + d.customers.length + ' toko terdekat ditemukan.';
             } else {
-                msg = d.customers.length + ' toko terdekat' + (d.widened ? ' (radius dilebarkan ke 2 km karena kosong)' : '') + '.';
+                msg = d.customers.length + ' toko terdekat dari lokasi Anda.';
             }
             if (d.no_geo > 0) {
-                msg += ' ' + d.no_geo + ' dari ' + d.total + ' toko Anda belum punya titik lokasi, jadi tidak muncul di sini. Titik terbentuk otomatis saat Anda visit dengan GPS akurat.';
+                msg += ' ' + d.no_geo + ' dari ' + d.total + ' toko belum punya lokasi tersimpan, jadi tidak muncul di sini. Kunjungan dengan lokasi akurat membantu menyimpan lokasi toko.';
             }
             say(msg, !d.customers.length);
         }).catch(function () {
@@ -153,12 +164,12 @@
     }
 
     function locate() {
-        if (!navigator.geolocation) { say('Perangkat tidak mendukung GPS.', true); return; }
+        if (!navigator.geolocation) { say('Lokasi tidak tersedia di perangkat ini.', true); return; }
         say('Mengambil lokasi Anda...');
         navigator.geolocation.getCurrentPosition(function (p) {
             pos = { lat: p.coords.latitude.toFixed(6), lng: p.coords.longitude.toFixed(6) };
             if (p.coords.accuracy > 100) {
-                say('Sinyal GPS lemah (±' + Math.round(p.coords.accuracy) + ' m). Hasil bisa kurang tepat; pindah ke tempat terbuka lalu perbarui.', true);
+                say('Sinyal lokasi lemah (ketepatan ±' + Math.round(p.coords.accuracy) + ' m). Hasil bisa kurang tepat; pindah ke tempat terbuka lalu perbarui.', true);
             }
             load();
         }, function (e) {
@@ -170,7 +181,10 @@
         var b = e.target.closest('.chip');
         if (!b) return;
         radius = parseInt(b.dataset.r, 10);
-        Array.prototype.forEach.call(this.children, function (c) { c.classList.toggle('on', c === b); });
+        Array.prototype.forEach.call(this.children, function (c) {
+            c.classList.toggle('on', c === b);
+            c.setAttribute('aria-pressed', c === b ? 'true' : 'false');
+        });
         load();
     });
     document.getElementById('refresh').addEventListener('click', locate);

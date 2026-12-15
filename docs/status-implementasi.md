@@ -15,7 +15,7 @@ Uji visual penuh di perangkat (kamera asli) belum dilakukan.
 
 ### Pembaruan UI/UX — 15 Desember 2026
 
-Perubahan lokal pada view, belum di-commit:
+Perubahan view, sudah di-commit (15 Desember 2026):
 
 - Fondasi tampilan dipadatkan dengan kartu dan navigasi ala aplikasi mobile;
   tombol dan sejumlah kontrol penting memiliki tinggi minimum 44 px. Warna,
@@ -56,7 +56,7 @@ sebelum perubahan dinyatakan siap digunakan di lapangan.
 
 ### Penyempurnaan UI/UX P0/P1/P2 — 15 Desember 2026
 
-Perubahan lokal lanjutan, belum di-commit:
+Perubahan lanjutan, sudah di-commit:
 
 - **P0 — Rute dapat langsung mencatat toko di luar urutan.** Tombol
   "Catat toko lain" di rute membuka bottom sheet tiga tab: cari customer,
@@ -221,7 +221,7 @@ reflection: `from_plan`, `next_url` (calon prospek → `visit.manual`),
 
 ### Penyamaan bahasa UI awam lintas modul — 15 Desember 2026
 
-Perubahan lokal pada view/controller, belum di-commit. Tidak mengubah
+Perubahan view/controller, sudah di-commit. Tidak mengubah
 validasi, aturan foto, status, atau logika bisnis.
 
 - Istilah disamakan: `Customer existing` → `Customer Terdaftar`, `titik`
@@ -276,7 +276,7 @@ layar, dan unggah ke produksi.
 
 ### Beranda, kunjungan, dan rute — 15 Desember 2026
 
-Perubahan lokal, belum di-commit:
+Perubahan, sudah di-commit:
 
 - Beranda: daftar `Kunjungan terakhir` diganti grafik batang 7 hari
   (Senin–Minggu berjalan, WIB) dengan jumlah bulan ini di judul seksi dan
@@ -327,7 +327,7 @@ empat tab masing-masing 85 px, grafik 7 batang, dan kartu kunjungan
 
 ### Test otomatis kunjungan & rute — 15 Desember 2026
 
-Perubahan lokal, belum di-commit. Melengkapi `ApmLoginTest` yang baru
+Perubahan, sudah di-commit. Melengkapi `ApmLoginTest` yang baru
 mencakup login.
 
 - `tests/UsesAgendaDatabase.php` — trait yang menjalankan test di koneksi

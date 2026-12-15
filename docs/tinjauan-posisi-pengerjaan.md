@@ -2,8 +2,8 @@
 
 | Item | Isi |
 |---|---|
-| Tanggal tinjauan | 14 Desember 2026 |
-| Fase saat ini | **Implementasi bertahap** — login APM selesai; kunjungan dan integrasi data APM belum |
+| Tanggal tinjauan | 15 Desember 2026 |
+| Fase saat ini | **Implementasi bertahap** — alur kunjungan & rute AO selesai dan teruji otomatis; login APM selesai; pencatatan kunjungan & integrasi data APM belum |
 | Dokumen utama | `docs/BRD_PRD_Visit_Terpadu_AO_APM.xlsx` versi **0.6** |
 | Versi sebelumnya | `docs/arsip/BRD_PRD_Visit_Terpadu_AO_APM_v0.4.xlsx` |
 | Disusun oleh | Denny / OpenCode |
@@ -16,17 +16,18 @@
 
 ## 1. Ringkasan posisi
 
-Proyek berada di **fase implementasi bertahap**. Login APM sudah dikerjakan; fitur kunjungan APM dan integrasi datanya belum.
+Proyek berada di **fase implementasi bertahap**. Alur kunjungan dan rute untuk AO sudah berjalan dan dilindungi test otomatis; login APM sudah jalan, tetapi pencatatan kunjungan APM dan integrasi datanya belum.
 
 Yang sudah ada:
 
 1. **Dokumentasi** — BRD/PRD xlsx sudah naik dari 0.5 ke 0.6, dengan tambahan kondisi saat ini (as-is), NFR, model status, traceability, dan decision log. Dokumen naratif lama (`prd-visit-terpadu-ao-apm.md`) masih versi 0.1 dan belum disinkronkan.
-2. **Implementasi Visit Light untuk AO** — sudah berjalan sebagian: login AO/SSO, pencarian customer, form kunjungan existing dan customer baru, foto + watermark + GPS, penyimpanan `vl_visits`, sinkronisasi ke AO File Doctor, draft `ao_fast_prospects`, dan pembatalan kunjungan draft. Pengujian yang tercatat adalah **uji manual lokal** dan test login otomatis, bukan audit produksi.
+2. **Implementasi Visit Light untuk AO** — sudah berjalan: login AO/SSO, pencarian customer, form kunjungan existing dan customer baru, foto + watermark + GPS, penyimpanan `vl_visits`, sinkronisasi ke AO File Doctor, draft `ao_fast_prospects`, pembatalan kunjungan draft, serta **rencana kunjungan/rute + peta** (di luar PRD). UI/UX-nya sudah dipadatkan untuk penggunaan lapangan (bottom sheet, navigasi bawah, area sentuh 44 px, bahasa awam).
 3. **Implementasi login untuk APM** — sudah ada. Akun APM diverifikasi ke tabel `users` di database APM memakai username atau email, lalu ditandai `account_type = apm`. Route kunjungan AO-saja ditolak untuk APM sampai alur data APM disetujui. Pencatatan kunjungan APM dan integrasi datanya **belum ada**.
-4. **Fitur yang belum ada di kode** — hasil diskusi, sampling varian, status “perlu dilengkapi”, pengingat, laporan/breakdown APM, review digital, konversi Calon Prospek, dan deteksi duplikat.
-5. **Keputusan bisnis** — KB-08 sudah diputuskan untuk bagian login (memakai database APM); bagian integrasi data APM masih terbuka. KB-01 dan keputusan lain masih terbuka.
+4. **Pengujian otomatis** — 15 Desember 2026 suite berisi **33 test / 255 assertion** (login APM, daftar & detail kunjungan, pembatalan, validasi simpan, alur simpan + File Doctor, serta 12 test rute). Status “berjalan” berarti lulus di lokal, bukan audit produksi.
+5. **Fitur yang belum ada di kode** — pencatatan kunjungan APM, hasil diskusi, sampling varian, status “perlu dilengkapi”, pengingat, laporan/breakdown APM, review digital, konversi Calon Prospek, dan deteksi duplikat.
+6. **Keputusan bisnis** — KB-08 sudah diputuskan untuk bagian login (memakai database APM); bagian integrasi data APM masih terbuka. KB-01 dan keputusan lain masih terbuka.
 
-Kalimat singkat untuk melanjutkan: **login APM sudah jalan; jangan membuka alur kunjungan APM sebelum integrasi data APM dan KB-01, KB-04, KB-05, KB-10, KB-12, KB-13 diputuskan. Gunakan v0.6 sebagai baseline.**
+Kalimat singkat untuk melanjutkan: **alur kunjungan dan rute AO sudah jalan dan teruji otomatis; jangan membuka alur kunjungan APM sebelum integrasi data APM dan KB-01, KB-04, KB-05, KB-10, KB-12, KB-13 diputuskan. Gunakan v0.6 sebagai baseline.**
 
 ---
 
@@ -46,7 +47,8 @@ Kalimat singkat untuk melanjutkan: **login APM sudah jalan; jangan membuka alur 
 | Laporan & breakdown | FR-16 | AO terbatas; APM belum | Lingkup laporan | KB-09 |
 | Review & TTD/stempel | FR-07/13, BR-03/04 | Belum ada | Wajib/tidak & pelaku | KB-02, KB-03 |
 | Offline | NFR-15, KB-07 | Halaman fallback saja | Perlu/tidak | KB-07 |
-| Pengujian | Sheet 8 (TC-01–TC-25) | Manual lokal + test login APM/AO | Prioritas uji lanjutan | T-09, T-15 |
+| Pengujian | Sheet 8 (TC-01–TC-25) | Manual lokal + **33 test otomatis** (login, kunjungan, rute, simpan) | Prioritas uji lanjutan | T-09, T-15 |
+| Rencana kunjungan & peta | **Di luar PRD** (`rencana-pemetaan-visit.md`) | Berjalan (AO): rute hari ini, urutan terdekat, nearby, check-in jarak, riwayat rute | Masuk PRD atau dokumen terpisah | Putuskan penempatan |
 
 ---
 
@@ -60,8 +62,8 @@ Kalimat singkat untuk melanjutkan: **login APM sudah jalan; jangan membuka alur 
 | `docs/arsip/BRD_PRD_Visit_Terpadu_AO_APM_v0.4.xlsx` | Arsip versi sebelumnya, untuk membandingkan perubahan. |
 | `docs/prd-visit-terpadu-ao-apm.md` | PRD naratif **v0.1**. Masih memuat tujuan awal (termasuk target ≤60 detik dan breakdown per user/periode). **Belum disinkronkan dengan v0.5.** |
 | `docs/spesifikasi-visit-light.md` | Spesifikasi teknis Visit Light. Menjadi rujukan perilaku aplikasi. |
-| `docs/status-implementasi.md` | Catatan status implementasi dan uji manual lokal; diperbarui dengan login APM dan test otomatis. |
-| `docs/rencana-pemetaan-visit.md` | Rencana fitur rencana kunjungan/peta (terarah, longgar, bebas, nearby, anti fake GPS). **Di luar PRD ini**, tetapi sudah ada di kode. |
+| `docs/status-implementasi.md` | Catatan status implementasi, uji manual lokal, dan **33 test otomatis** (15 Des 2026). |
+| `docs/rencana-pemetaan-visit.md` | Rencana fitur rencana kunjungan/peta (terarah, longgar, bebas, nearby, anti fake GPS). **Di luar PRD ini**, sudah berjalan di kode. |
 | `docs/flowchart-kunjungan-toko.svg` | Bahan visual alur kunjungan. |
 | `docs/mockup/index.html` | Mockup UI Visit Light (alur input kunjungan cepat). |
 | `docs/mockup/alur-rute-atm.html` | Mockup fitur rute/ATM; tidak terkait langsung dengan PRD ini. |
@@ -107,6 +109,21 @@ Catatan: dokumen naratif v0.1 dan xlsx v0.6 sekarang berbeda. Untuk sementara, *
 | `12. Prompt AI Agent` | Konteks v0.6 dan larangan membuka kunjungan APM sebelum integrasi. |
 | `Mulai di Sini` | Posisi proyek: login APM ada, kunjungan/integrasi APM belum. |
 
+### 3.2b Implementasi 15 Desember 2026 (rute, UI/UX, test)
+
+Tidak mengubah xlsx; perubahan ada di kode dan `docs/status-implementasi.md`.
+
+| Area | Perubahan |
+|---|---|
+| Rencana & rute | Tab **Rute** (`/rencana`) menjadi riwayat rute; rute hari ini dengan urutan otomatis dari titik mulai, **Catat toko lain** (cari/toko baru/toko sekitar), aksi **Catat** & **Lewati**, batas 40 customer terdaftar + 5 toko baru, status rute `active/done`, serta `plan_id` pada kunjungan. |
+| Layar selesai | `partials/done-screen.blade.php` sebagai bottom sheet untuk semua alur: toko berikutnya + `next_url`, progres `N dari M toko`, tautan detail `from_plan`, dan opsi selesai hari ini. |
+| Check-in GPS | Pengukuran GPS hanya sekali di Konfirmasi Lokasi, diteruskan ke form dan dikunci di sana; tombol konfirmasi nonaktif sampai jarak terukur/gagal. |
+| UI/UX & istilah | Navigasi bawah Beranda/Kunjungan/Rute, banner PWA non-blocking, `vlConfirm()` bottom sheet, lightbox foto, pagination berbahasa Indonesia, penyamaan istilah (Customer Terdaftar, Calon Prospek, Kunjungan, Rute, Konfirmasi Lokasi), area sentuh ≥44 px, grafik 7 hari di beranda. |
+| Beranda | Ringkasan `N kunjungan hari ini`, kartu rute berbahasa awam (`Mulai dari …`/`Lanjut ke …`), grafik batang 7 hari (Senin–Minggu, WIB). |
+| Pengujian | `tests/UsesAgendaDatabase.php` + 3 file test baru (26 test) melengkapi `ApmLoginTest`; total **33 test / 255 assertion** lulus. `phpunit.xml` tidak lagi menimpa `DB_DATABASE` ke `:memory:` agar test memakai koneksi `mysql` dari `.env` dengan rollback transaksi. |
+
+Catatan: beberapa perubahan view masuk commit `ae97a65`; test dan pembaruan status masuk `6d25999`. Satu foto uji sempat ikut ter-commit di `public/uploads/visit-light/` dan sudah dikeluarkan dari git.
+
 ### 3.3 Implementasi yang sudah ada (repo `visit_sales`)
 
 Bagian ini diringkas dari pembacaan kode dan `docs/status-implementasi.md`.
@@ -133,9 +150,14 @@ Bagian ini diringkas dari pembacaan kode dan `docs/status-implementasi.md`.
 - **Pembatalan**
   - `VisitController@cancel`: hanya visit customer baru milik sendiri selama prospek masih draft; draft prospek di-soft-delete; bukti foto/GPS tetap disimpan untuk audit.
   - Visit customer existing belum bisa dibatalkan dari Visit Light karena File Doctor AO belum punya fitur hapus.
-- **Fitur tambahan di luar PRD**
-  - Rencana kunjungan (`vl_visit_plans`, `vl_visit_plan_items`), peta/nearby, check-in jarak, titik lokasi pengguna (`vl_user_places`), geo customer (`vl_customer_geo`), dan `trust_score`/`trust_level`/`gps_samples` pada visit.
+- **Rencana kunjungan & rute (di luar PRD)**
+  - `vl_visit_plans`, `vl_visit_plan_items`, peta/nearby, check-in jarak, titik lokasi pengguna (`vl_user_places`), geo customer (`vl_customer_geo`), dan `trust_score`/`trust_level`/`gps_samples` pada visit.
+  - `MappingController` menangani buat rute, rute hari ini (urutan terdekat dari titik mulai), lewati, selesai, mampir/catat toko tambahan, toko sekitar, riwayat rute, dan pengaturan titik.
+  - Kunjungan yang dicatat dari rute membawa `plan_id`, sehingga item rute berubah `visited` dan layar selesai bisa menawarkan toko berikutnya.
   - Ini perlu diputuskan: masuk dokumen terpisah atau ditambahkan ke PRD.
+- **Pengujian otomatis**
+  - `tests/UsesAgendaDatabase.php` menjalankan test di koneksi `mysql` (database `.env`) dengan `DatabaseTransactions`, sehingga data uji di-rollback.
+  - `tests/Feature/ApmLoginTest.php`, `VisitFeatureTest.php`, `RoutePlanTest.php`, `VisitStoreFlowTest.php` — total **33 test / 255 assertion** (lulus 15 Des 2026).
 
 ### 3.4 Yang belum dikerjakan di kode
 
@@ -148,11 +170,13 @@ Bagian ini diringkas dari pembacaan kode dan `docs/status-implementasi.md`.
 - Review digital, tanda tangan customer, stempel.
 - Konversi Calon Prospek dan penautan visit lama.
 - Deteksi duplikat berbasis HP/nama toko.
-- Test otomatis fitur kunjungan (baru ada test login APM/AO di `tests/Feature/ApmLoginTest.php`).
+- Uji perangkat lapangan nyata (kamera, GPS, sinyal lemah), pembaca layar, dan audit produksi.
 
 ---
 
 ## 4. Keputusan yang membuka jalan
+
+Gap teknis yang tersisa bukan lagi alur kunjungan AO — alur itu sudah berjalan dan teruji otomatis. Yang memblokir adalah integrasi data APM dan fitur lanjutan yang bergantung pada keputusan bisnis.
 
 Urutan yang disarankan (bukan keputusan final):
 
@@ -178,17 +202,19 @@ Urutan yang disarankan (bukan keputusan final):
 
 ## 5. Rencana lanjutan
 
-1. **Review internal v0.6** — pastikan sheet 0A sesuai kenyataan dan tidak ada usulan yang terbaca sebagai aturan final. Login APM sudah tercatat sebagai kondisi saat ini.
-2. **Sesi keputusan 1 (IT + manajer)** — lanjutkan KB-08 bagian integrasi data APM, lalu KB-01. Keluaran: kontrak data APM + keputusan isian wajib.
-3. **Sesi keputusan 2 (manajer)** — KB-04, KB-05, KB-10, KB-12, KB-13. Keluaran: model akses, definisi diterima, aturan batal/duplikat, penahapan.
-4. **Sesi keputusan 3** — KB-02, KB-03, KB-06, KB-07, KB-09, KB-11. Keluaran: bukti, review, pengingat, offline, laporan, konversi.
-5. **Perbarui dokumen** — setiap keputusan langsung mengubah sheet 3/4/5/8/9/11 dan 8A. Jangan menunda ke akhir.
-6. **Sinkronkan dokumen naratif** — perbarui `prd-visit-terpadu-ao-apm.md` ke v0.6 atau tandai sebagai arsip agar tidak ada dua versi yang dipercaya.
-7. **Setelah siap** — lanjut ke tugas implementasi T-10–T-17; T-17 (login APM) sudah selesai.
+1. **Rapikan dokumen** — tinjauan ini diperbarui ke v1.2 (15 Des), label “belum di-commit” di `status-implementasi.md` dihapus, dan foto uji dikeluarkan dari git.
+2. **Review internal v0.6** — pastikan sheet 0A sesuai kenyataan dan tidak ada usulan yang terbaca sebagai aturan final. Login APM dan alur kunjungan/rute AO sudah tercatat sebagai kondisi saat ini.
+3. **Sesi keputusan 1 (IT + manajer)** — lanjutkan KB-08 bagian integrasi data APM, lalu KB-01. Keluaran: kontrak data APM + keputusan isian wajib.
+4. **Sesi keputusan 2 (manajer)** — KB-04, KB-05, KB-10, KB-12, KB-13. Keluaran: model akses, definisi diterima, aturan batal/duplikat, penahapan.
+5. **Sesi keputusan 3** — KB-02, KB-03, KB-06, KB-07, KB-09, KB-11. Keluaran: bukti, review, pengingat, offline, laporan, konversi.
+6. **Perbarui dokumen** — setiap keputusan langsung mengubah sheet 3/4/5/8/9/11 dan 8A. Jangan menunda ke akhir.
+7. **Sinkronkan dokumen naratif** — perbarui `prd-visit-terpadu-ao-apm.md` ke v0.6 atau tandai sebagai arsip agar tidak ada dua versi yang dipercaya.
+8. **Putuskan penempatan fitur rute/peta** — masuk PRD atau dokumen terpisah; saat ini fitur sudah berjalan tanpa payung PRD.
+9. **Setelah keputusan siap** — lanjut ke tugas implementasi yang tersisa: integrasi data APM, pencatatan kunjungan APM, field hasil diskusi/sampling, kelengkapan & pengingat, laporan/breakdown, review/TTD, konversi, dan duplikat. T-17 (login APM) sudah selesai; alur kunjungan & rute AO juga sudah berjalan.
 
 Agenda rapat yang disarankan (60–90 menit):
 
-- 5 menit: posisi proyek dan batas fase (login APM selesai).
+- 5 menit: posisi proyek dan batas fase (login APM, alur kunjungan/rute AO, dan test sudah selesai).
 - 15 menit: KB-08 bagian integrasi data APM.
 - 15 menit: KB-01 isian wajib + konsekuensi ke status kelengkapan.
 - 15 menit: KB-04/KB-05 definisi diterima dan akses.
@@ -211,15 +237,16 @@ Agenda rapat yang disarankan (60–90 menit):
 ### Di mana melihat implementasi
 
 - Login/SSO/APM: `app/Http/Controllers/Auth/`, `app/Services/UserApiService.php`, `app/Services/ApmUserService.php`, `app/Support/AccountType.php`, `app/Http/Middleware/AuthUser.php`, `app/Http/Middleware/AoOnly.php`.
-- Test login: `tests/Feature/ApmLoginTest.php`; konfigurasi koneksi APM di `config/database.php` (`apm`).
-- Form & simpan visit: `app/Http/Controllers/VisitController.php`, `resources/views/visit/`, `resources/views/partials/capture-fields.blade.php`.
-- Model & tabel: `app/Models/VlVisit.php`, `app/Models/VlVisitPhoto.php`, `app/Models/AoFastProspect.php`, `database/migrations/2026_11_19_*`.
-- Rencana/peta: `app/Http/Controllers/MappingController.php`, `database/migrations/2026_11_30_*`, `docs/rencana-pemetaan-visit.md`.
+- Test login & kunjungan: `tests/Feature/ApmLoginTest.php`, `tests/Feature/VisitFeatureTest.php`, `tests/Feature/RoutePlanTest.php`, `tests/Feature/VisitStoreFlowTest.php`, `tests/UsesAgendaDatabase.php`; konfigurasi koneksi APM di `config/database.php` (`apm`). Jalankan `php vendor/bin/phpunit`.
+- Form & simpan visit: `app/Http/Controllers/VisitController.php`, `resources/views/visit/`, `resources/views/partials/capture-fields.blade.php`, `resources/views/partials/done-screen.blade.php`.
+- Model & tabel: `app/Models/VlVisit.php`, `app/Models/VlVisitPhoto.php`, `app/Models/AoFastProspect.php`, `app/Models/VlVisitPlan.php`, `database/migrations/2026_11_19_*`.
+- Rencana/peta: `app/Http/Controllers/MappingController.php`, `resources/views/mapping/`, `database/migrations/2026_11_30_*`, `docs/rencana-pemetaan-visit.md`.
 - Status uji manual: `docs/status-implementasi.md`.
 
 ### Aturan kerja fase ini
 
 - **Jangan mengubah kode** kecuali ada instruksi eksplisit; untuk perubahan berikutnya, pastikan keputusan terkait sudah disetujui atau dicatat sebagai keputusan sementara.
+- Alur kunjungan & rute AO sudah berjalan; setiap perubahan perilaku di sana harus disertai test karena suite sudah tersedia (`php vendor/bin/phpunit`).
 - Login APM sudah memakai database APM, tetapi **belum ada integrasi data**; jangan menganggap akun APM bisa mencatat kunjungan sampai alur data disetujui.
 - Setiap asumsi baru dicatat di sheet 9, bukan disisipkan diam-diam ke aturan.
 - Setiap perubahan implementasi harus memperbarui sheet 0A dan 8A.
@@ -234,6 +261,8 @@ Agenda rapat yang disarankan (60–90 menit):
 - Repo APM dan sistem pusat tidak diperiksa langsung.
 - Status “berjalan” berarti pernah diuji di lokal (manual atau test otomatis), **bukan jaminan produksi**.
 - Login APM sudah diuji dengan test HTTP (username/email, password benar/salah, gating route) memakai data uji yang di-rollback. Uji dengan akun APM asli dan perangkat lapangan belum dilakukan.
+- Alur kunjungan dan rute AO sudah diuji otomatis (33 test / 255 assertion) dan sebagian lewat browser headless, tetapi **belum diuji di perangkat nyata** (kamera, GPS, sinyal lemah, pembaca layar).
+- Fitur rute/peta berjalan di luar PRD; jangan menganggapnya sudah disetujui sebagai lingkup resmi.
 - Perilaku foto, field wajib, dan pembatalan dapat berubah setelah keputusan KB-01/KB-10; sheet 0A harus diperbarui saat itu terjadi.
 - Belum ada uji pengguna lapangan (kamera asli, sinyal lemah, perangkat APM) yang tercatat.
 - `docs/flowchart-kunjungan-toko.svg` dan `docs/mockup/index.html` belum diperbarui untuk pembatalan, model status 5B, login APM, dan FR baru; jangan dianggap sudah mencerminkan v0.6.
@@ -247,3 +276,4 @@ Agenda rapat yang disarankan (60–90 menit):
 |---|---|---|---|
 | 1.0 | 14-12-2026 | Tinjauan posisi awal; mencatat v0.5, kondisi implementasi, keputusan terbuka, dan rencana fase dokumentasi | Denny / OpenCode |
 | 1.1 | 14-12-2026 | Login APM dari database APM selesai beserta test; dokumen naik ke v0.6; sisa gap integrasi data APM dicatat | Denny / OpenCode |
+| 1.2 | 15-12-2026 | Mencatat alur kunjungan & rute AO, penyempurnaan UI/UX, dan 33 test otomatis; label “belum di-commit” dirapikan; rencana lanjutan diperbarui | Denny / OpenCode |

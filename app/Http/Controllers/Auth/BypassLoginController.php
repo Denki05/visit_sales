@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Support\AccountType;
 use App\Support\BypassLogin;
 use App\Support\OfficerIdentity;
 use Illuminate\Http\Request;
@@ -36,6 +37,9 @@ class BypassLoginController extends Controller
             'username' => $username,
             'name' => $name,
             'division' => ($payload['division'] ?? null) ?: null,
+            'account_type' => AccountType::AO,
+            'account_role' => ($payload['division'] ?? null) ?: null,
+            'account_source' => 'bypass',
         ]);
 
         Log::info('Bypass login', ['username' => $username]);

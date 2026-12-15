@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Check-in — Visit Light')
+@section('title', 'Check-in — Mobile Visit')
 @section('hide-nav', true)
 
 @push('head')

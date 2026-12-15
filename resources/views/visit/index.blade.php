@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Daftar Visit — Visit Light')
+@section('title', 'Daftar Visit — Mobile Visit')
 
 @section('content')
 <div class="topbar">

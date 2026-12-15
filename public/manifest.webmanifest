@@ -1,6 +1,6 @@
 {
-  "name": "Visit Light",
-  "short_name": "Visit Light",
+  "name": "Mobile Visit",
+  "short_name": "Mobile Visit",
   "description": "Aplikasi kunjungan sales - catat visit, foto, dan GPS langsung dari HP.",
   "start_url": "/home",
   "scope": "/",

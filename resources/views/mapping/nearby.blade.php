@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Toko di Sekitar — Visit Light')
+@section('title', 'Toko di Sekitar — Mobile Visit')
 
 @push('head')
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">

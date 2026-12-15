@@ -1,15 +1,32 @@
 @extends('layouts.app')
 
-@section('title', 'Beranda — Visit Light')
+@section('title', 'Beranda — Mobile Visit')
 
 @section('content')
 <div class="page">
+    @php($isApm = \App\Support\AccountType::isApm())
+    @if(session('apm_notice'))
+        <div class="alert-soft alert-info" style="margin-bottom:12px">
+            <i class="bi bi-info-circle me-1"></i>{{ session('apm_notice') }}
+        </div>
+    @endif
     <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 2px 16px">
         <div>
             <h1 style="font-size:21px;font-weight:800;letter-spacing:-.4px;margin:0">
                 Halo, {{ session('name') ?: session('username') }}
             </h1>
-            <p class="tiny muted" style="margin:4px 0 0">{{ $todayLabel ?? now()->format('d/m/Y') }}</p>
+            <div style="display:flex;align-items:center;gap:7px;margin-top:6px;flex-wrap:wrap">
+                <span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;
+                             background:{{ $isApm ? '#fef3c7' : '#e0f2fe' }};color:{{ $isApm ? '#92400e' : '#075985' }};
+                             font-size:10px;font-weight:800;letter-spacing:.4px;text-transform:uppercase">
+                    <i class="bi {{ $isApm ? 'bi-person-badge' : 'bi-briefcase' }}"></i>
+                    {{ \App\Support\AccountType::label() }}
+                </span>
+                @if($isApm && session('account_role'))
+                    <span class="tiny muted">{{ session('account_role_label') ?: ucfirst(session('account_role')) }}</span>
+                @endif
+                <span class="tiny muted">{{ $todayLabel ?? now()->format('d/m/Y') }}</span>
+            </div>
         </div>
         <div style="width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#0891b2,#22d3ee);
                     color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px">
@@ -28,6 +45,7 @@
         </div>
     </div>
 
+    @if(!$isApm)
     @if($plan)
         <div class="card" style="padding:15px;margin-bottom:14px;border:1.5px solid var(--cyan);background:#f0fdff">
             <div style="display:flex;justify-content:space-between;align-items:baseline">
@@ -70,7 +88,26 @@
             <i class="bi bi-chevron-right ch"></i>
         </a>
     @endif
+    @else
+        <div class="card" style="padding:16px;margin-bottom:14px;border:1.5px solid #fde68a;background:#fffbeb">
+            <div style="display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:800;color:#92400e">
+                <i class="bi bi-person-badge" style="font-size:18px"></i>
+                Akun APM aktif
+            </div>
+            <div class="tiny" style="color:#78350f;margin-top:7px;line-height:1.6">
+                Login berhasil memakai akun APM. Pencatatan kunjungan untuk APM belum dibuka
+                karena alur data ke modul APM masih menunggu keputusan.
+            </div>
+            <form method="POST" action="{{ route('logout') }}" style="margin-top:12px">
+                @csrf
+                <button class="btn" type="submit" style="border:1px solid var(--line);background:#fff;color:#475569">
+                    <i class="bi bi-box-arrow-right"></i> Keluar
+                </button>
+            </form>
+        </div>
+    @endif
 
+    @if(!$isApm)
     <div style="display:flex;align-items:center;justify-content:space-between;margin:2px 4px 10px">
         <h2 style="font-size:13.5px;font-weight:800;margin:0">Visit terakhir</h2>
         <a class="tiny" style="font-weight:700" href="{{ route('visit.index') }}">Lihat semua</a>
@@ -85,9 +122,12 @@
             <div class="tiny">Mulai dengan menekan tombol + di kanan bawah.</div>
         </div>
     @endforelse
+    @endif
 </div>
 
+@if(!$isApm)
 <a class="fab" href="{{ route('visit.create') }}" aria-label="Visit baru">
     <i class="bi bi-plus-lg"></i>
 </a>
+@endif
 @endsection

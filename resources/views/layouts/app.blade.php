@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Visit Light')</title>
+    <title>@yield('title', 'Mobile Visit')</title>
 
     {{-- PWA --}}
     <link rel="manifest" href="/manifest.webmanifest">
@@ -12,7 +12,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="Visit Light">
+    <meta name="apple-mobile-web-app-title" content="Mobile Visit">
     <link rel="apple-touch-icon" href="/icons/icon-152.png">
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
 
@@ -243,12 +243,14 @@
     <a class="item {{ request()->routeIs('home') ? 'on' : '' }}" href="{{ route('home') }}">
         <i class="bi bi-house-door{{ request()->routeIs('home') ? '-fill' : '' }}"></i>Beranda
     </a>
+    @if(!\App\Support\AccountType::isApm())
     <a class="item {{ request()->routeIs('visit.*') ? 'on' : '' }}" href="{{ route('visit.index') }}">
         <i class="bi bi-geo-alt{{ request()->routeIs('visit.*') ? '-fill' : '' }}"></i>Visit
     </a>
     <a class="item {{ request()->routeIs('place.*') ? 'on' : '' }}" href="{{ route('place.index') }}">
         <i class="bi bi-gear{{ request()->routeIs('place.*') ? '-fill' : '' }}"></i>Pengaturan
     </a>
+    @endif
 </nav>
 <form id="logoutForm" method="POST" action="{{ route('logout') }}" style="display:none">@csrf</form>
 @endif
@@ -258,9 +260,9 @@
 {{-- Banner ajakan install PWA --}}
 <div class="pwa-banner" id="pwaBanner" role="dialog" aria-label="Install aplikasi">
     <div class="pwa-inner">
-        <img src="/icons/icon-192.png" alt="Visit Light">
+        <img src="/icons/icon-192.png" alt="Mobile Visit">
         <div class="pwa-txt">
-            <div class="t" id="pwaTitle">Install Visit Light</div>
+            <div class="t" id="pwaTitle">Install Mobile Visit</div>
             <div class="s" id="pwaSub">Akses lebih cepat dari layar utama HP Anda.</div>
         </div>
         <button class="pwa-btn" type="button" id="pwaInstall">Install</button>
@@ -327,7 +329,7 @@
 
     // iOS tidak punya beforeinstallprompt -> tampilkan petunjuk manual
     if (isIOS() && !isStandalone() && !dismissedRecently()) {
-        title.textContent = 'Install Visit Light';
+        title.textContent = 'Install Mobile Visit';
         sub.textContent = 'Ketuk tombol Bagikan lalu pilih "Tambah ke Layar Utama".';
         btnInstall.textContent = 'Cara';
         window.addEventListener('load', function () {
@@ -377,7 +379,7 @@
         } else if (isSafari) {
             alert('Cara install di Safari:\n\n1. Buka menu File\n2. Pilih "Add to Dock"');
         } else {
-            alert('Cara install di Chrome/Edge:\n\n1. Klik ikon install di kanan address bar (ikon monitor dengan panah), atau\n2. Buka menu browser (titik tiga) lalu pilih "Install Visit Light" / "Install app"\n\nCatatan: kalau opsi install tidak muncul, pastikan situs dibuka lewat HTTPS dan belum pernah di-uninstall permanen.');
+            alert('Cara install di Chrome/Edge:\n\n1. Klik ikon install di kanan address bar (ikon monitor dengan panah), atau\n2. Buka menu browser (titik tiga) lalu pilih "Install Mobile Visit" / "Install app"\n\nCatatan: kalau opsi install tidak muncul, pastikan situs dibuka lewat HTTPS dan belum pernah di-uninstall permanen.');
         }
     }
 

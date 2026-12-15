@@ -1,0 +1,249 @@
+# Tinjauan Posisi Pengerjaan — Visit Terpadu AO & APM
+
+| Item | Isi |
+|---|---|
+| Tanggal tinjauan | 14 Desember 2026 |
+| Fase saat ini | **Implementasi bertahap** — login APM selesai; kunjungan dan integrasi data APM belum |
+| Dokumen utama | `docs/BRD_PRD_Visit_Terpadu_AO_APM.xlsx` versi **0.6** |
+| Versi sebelumnya | `docs/arsip/BRD_PRD_Visit_Terpadu_AO_APM_v0.4.xlsx` |
+| Disusun oleh | Denny / OpenCode |
+| Tujuan | Agar siapa pun yang melanjutkan tahu posisi proyek, apa yang sudah ada, apa yang belum, dan keputusan apa yang harus diambil lebih dulu |
+
+> Dokumen ini adalah peta posisi, bukan PRD. Sumber kebenaran kebutuhan tetap sheet di file xlsx.
+> Bila terjadi perbedaan, xlsx versi terbaru yang dipakai; dokumen ini diperbarui setelah ada keputusan atau perubahan implementasi.
+
+---
+
+## 1. Ringkasan posisi
+
+Proyek berada di **fase implementasi bertahap**. Login APM sudah dikerjakan; fitur kunjungan APM dan integrasi datanya belum.
+
+Yang sudah ada:
+
+1. **Dokumentasi** — BRD/PRD xlsx sudah naik dari 0.5 ke 0.6, dengan tambahan kondisi saat ini (as-is), NFR, model status, traceability, dan decision log. Dokumen naratif lama (`prd-visit-terpadu-ao-apm.md`) masih versi 0.1 dan belum disinkronkan.
+2. **Implementasi Visit Light untuk AO** — sudah berjalan sebagian: login AO/SSO, pencarian customer, form kunjungan existing dan customer baru, foto + watermark + GPS, penyimpanan `vl_visits`, sinkronisasi ke AO File Doctor, draft `ao_fast_prospects`, dan pembatalan kunjungan draft. Pengujian yang tercatat adalah **uji manual lokal** dan test login otomatis, bukan audit produksi.
+3. **Implementasi login untuk APM** — sudah ada. Akun APM diverifikasi ke tabel `users` di database APM memakai username atau email, lalu ditandai `account_type = apm`. Route kunjungan AO-saja ditolak untuk APM sampai alur data APM disetujui. Pencatatan kunjungan APM dan integrasi datanya **belum ada**.
+4. **Fitur yang belum ada di kode** — hasil diskusi, sampling varian, status “perlu dilengkapi”, pengingat, laporan/breakdown APM, review digital, konversi Calon Prospek, dan deteksi duplikat.
+5. **Keputusan bisnis** — KB-08 sudah diputuskan untuk bagian login (memakai database APM); bagian integrasi data APM masih terbuka. KB-01 dan keputusan lain masih terbuka.
+
+Kalimat singkat untuk melanjutkan: **login APM sudah jalan; jangan membuka alur kunjungan APM sebelum integrasi data APM dan KB-01, KB-04, KB-05, KB-10, KB-12, KB-13 diputuskan. Gunakan v0.6 sebagai baseline.**
+
+---
+
+## 2. Peta posisi per area
+
+| Area | Dokumen (v0.6) | Implementasi | Keputusan | Langkah berikut |
+|---|---|---|---|---|
+| Login & identitas | FR-01, BR-14, KB-08 | **Berjalan (AO + login APM)** | Login APM via DB APM diputuskan; integrasi data terbuka | Rancang integrasi data APM |
+| Pencarian existing/prospek | FR-02 | Berjalan (AO) | Cakupan APM terbuka | Tentukan batas data APM |
+| Catat Calon Prospek | FR-03, FR-18, FR-19 | Berjalan sebagai draft AO | Aturan duplikat & konversi | KB-11, KB-12 |
+| Form cepat & foto | FR-04, BR-01/09, NFR-02/03 | Berjalan (1–3 foto, maks 2 MB, watermark) | Isian wajib | KB-01 |
+| Hasil diskusi & sampling | FR-05, FR-06, BR-08 | Belum ada | Struktur & kewajiban | Tentukan field |
+| Pelengkapan & pengingat | FR-08/09/10, BR-05/07, 5B | Belum ada | Definisi lengkap & pengingat | KB-01, KB-04, KB-06 |
+| Penerimaan AO | FR-11 | Sebagian (File Doctor) | Definisi “diterima” | KB-04 |
+| Penerimaan APM | FR-12/15 | Belum ada | Kontrak & idempotensi | KB-08 lalu T-16 |
+| Pembatalan & koreksi | FR-17, BR-10/11 | Pembatalan berjalan; koreksi belum | Batas & pelaku | KB-10 |
+| Laporan & breakdown | FR-16 | AO terbatas; APM belum | Lingkup laporan | KB-09 |
+| Review & TTD/stempel | FR-07/13, BR-03/04 | Belum ada | Wajib/tidak & pelaku | KB-02, KB-03 |
+| Offline | NFR-15, KB-07 | Halaman fallback saja | Perlu/tidak | KB-07 |
+| Pengujian | Sheet 8 (TC-01–TC-25) | Manual lokal + test login APM/AO | Prioritas uji lanjutan | T-09, T-15 |
+
+---
+
+## 3. Apa yang sudah dikerjakan
+
+### 3.1 Dokumentasi
+
+| File | Isi / status |
+|---|---|
+| `docs/BRD_PRD_Visit_Terpadu_AO_APM.xlsx` | **v0.6**, 19 sheet. Dokumen utama untuk diskusi manajemen dan tim pelaksana. |
+| `docs/arsip/BRD_PRD_Visit_Terpadu_AO_APM_v0.4.xlsx` | Arsip versi sebelumnya, untuk membandingkan perubahan. |
+| `docs/prd-visit-terpadu-ao-apm.md` | PRD naratif **v0.1**. Masih memuat tujuan awal (termasuk target ≤60 detik dan breakdown per user/periode). **Belum disinkronkan dengan v0.5.** |
+| `docs/spesifikasi-visit-light.md` | Spesifikasi teknis Visit Light. Menjadi rujukan perilaku aplikasi. |
+| `docs/status-implementasi.md` | Catatan status implementasi dan uji manual lokal; diperbarui dengan login APM dan test otomatis. |
+| `docs/rencana-pemetaan-visit.md` | Rencana fitur rencana kunjungan/peta (terarah, longgar, bebas, nearby, anti fake GPS). **Di luar PRD ini**, tetapi sudah ada di kode. |
+| `docs/flowchart-kunjungan-toko.svg` | Bahan visual alur kunjungan. |
+| `docs/mockup/index.html` | Mockup UI Visit Light (alur input kunjungan cepat). |
+| `docs/mockup/alur-rute-atm.html` | Mockup fitur rute/ATM; tidak terkait langsung dengan PRD ini. |
+
+Catatan: dokumen naratif v0.1 dan xlsx v0.6 sekarang berbeda. Untuk sementara, **xlsx adalah acuan**; md sebaiknya diperbarui atau ditandai sebagai arsip setelah v0.6 disetujui.
+
+### 3.2 Perubahan xlsx 0.4 → 0.5
+
+| Sheet | Perubahan |
+|---|---|
+| `0. Ringkasan` | Versi 0.5, riwayat versi lengkap (0.1–0.5), keputusan diminta merujuk KB-01–KB-13, referensi tinjauan ini. |
+| `Mulai di Sini` | Urutan baca baru, daftar “tidak dibuat” yang eksplisit, blok **Posisi Proyek Saat Ini**. |
+| `0A. Kondisi Saat Ini vs Target` | **Sheet baru.** 18 komponen: kondisi kode, target PRD, gap, acuan. |
+| `1. Ruang Lingkup` | Tambah laporan/breakdown dan pembatalan/koreksi; luar lingkup eksplisit (order, approval MIS/CRM, BI, migrasi, ekspor). |
+| `3. Aturan Akses` | BR-10 pembatalan, BR-11 koreksi, BR-12 konversi, BR-13 privasi/retensi; BR-06 dirujuk ke FR-19. |
+| `3A. Non-Fungsional & Keamanan` | **Sheet baru.** NFR-01–NFR-15: kinerja, foto, watermark, zona waktu, otorisasi, privasi, audit, retensi, idempotensi, observability, ketersediaan, kapasitas, kompatibilitas, usability, offline. |
+| `4. Kebutuhan Fungsional` | FR-16 laporan/breakdown, FR-17 batal/koreksi, FR-18 konversi, FR-19 duplikat; FR-04 diselaraskan dengan batas foto 2 MB; aktor FR-15 diperbaiki. |
+| `5. Alur Proses` | Blok alur pembatalan (D1–D4) dan koreksi (E1–E3) dengan akhir Z4–Z6. |
+| `5A. Contoh Pergerakan Data` | Skenario D: pembatalan AO. |
+| `5B. Model Status & Transisi` | **Sheet baru.** Empat dimensi status, 11 transisi, aturan penting. |
+| `6. Pseudocode` | Langkah 9 pembatalan/koreksi dan 10 laporan/breakdown. |
+| `7. Data & Integrasi` | Baris 13 audit/pembatalan, 14 kunci idempotensi, 15 rekap laporan. |
+| `8. Kriteria Uji` | TC-14–TC-23: ukuran foto, duplikat, batal, konversi, rekap, isolasi APM, akses supervisor, zona waktu, retry paralel, kelengkapan. |
+| `8A. Matriks Traceability` | **Sheet baru.** FR-01–FR-19 dipetakan ke BR, TC, tugas, dan status cakupan. |
+| `9. Keputusan & Risiko` | **Ditulis ulang.** Decision log KB-01–KB-13 dengan opsi, rekomendasi, pemutus, tenggat, status; risiko RK-01–RK-13. |
+| `10. Istilah` | Tambah Visit Light, File Doctor, MIS/CRM, SSO, modul, as-is/to-be, decision log; legenda status dokumen. |
+| `11. Tugas & File` | T-10–T-16: model status, batal/koreksi, laporan, NFR/privasi, duplikat/konversi, sinkronisasi dokumen, integrasi APM. |
+| `12. Prompt AI Agent` | Konteks v0.5 dan aturan “fase dokumentasi: jangan ubah kode”. |
+
+### 3.2a Perubahan xlsx 0.5 → 0.6 (login APM)
+
+| Sheet | Perubahan |
+|---|---|
+| `0. Ringkasan` | Versi 0.6; riwayat 0.6: login APM dari database APM dan test login. |
+| `0A. Kondisi Saat Ini vs Target` | Login & identitas: akun APM sudah bisa login lewat DB APM; gap tersisa adalah integrasi data. Pengujian otomatis login dicatat. |
+| `3. Aturan Akses` | BR-14: pemisahan akun AO/APM; akun APM hanya beranda sampai alur data APM disetujui. |
+| `4. Kebutuhan Fungsional` | FR-01: dua sumber login (AO API, APM DB) dan penanda akun. |
+| `8. Kriteria Uji` | TC-24 login APM berhasil; TC-25 akun APM ditolak di route kunjungan AO. |
+| `8A. Matriks Traceability` | FR-01 merujuk TC-24/25 dan T-17; status “Sebagian berjalan (AO + login APM)”. |
+| `9. Keputusan & Risiko` | KB-08 diperbarui: login via DB APM diputuskan 14-12-2026; integrasi data menyusul. |
+| `10. Istilah` | Catatan sumber login AO/APM dan batas integrasi. |
+| `11. Tugas & File` | T-02 sebagian berjalan; T-09 test login; T-17 implementasi login APM (Berjalan). |
+| `12. Prompt AI Agent` | Konteks v0.6 dan larangan membuka kunjungan APM sebelum integrasi. |
+| `Mulai di Sini` | Posisi proyek: login APM ada, kunjungan/integrasi APM belum. |
+
+### 3.3 Implementasi yang sudah ada (repo `visit_sales`)
+
+Bagian ini diringkas dari pembacaan kode dan `docs/status-implementasi.md`.
+
+- **Login & SSO**
+  - Login AO memakai API `superusers` AO (`App\Services\UserApiService`, `Auth\LoginController`), bukan tabel user lokal.
+  - Login APM memakai tabel `users` di database APM (koneksi `apm`) lewat `App\Services\ApmUserService`; menerima username **atau** email, lalu `password_verify()`.
+  - Akun APM ditandai `account_type = apm`, `account_role`, `account_source = apm_db`; user_link diberi awalan `apm:` agar tidak bertabrakan dengan AO.
+  - Route kunjungan/pencarian AO dilindungi middleware `ao.only` (`App\Http\Middleware\AoOnly`); akun APM diarahkan ke beranda dengan pesan.
+  - SSO portal dengan kode modul `VST` (`Auth\ModuleSsoController`).
+  - Middleware `auth.user`; session memakai kunci yang sama dengan AO (`user_id`, `user_link`, `username`, `division`) ditambah kunci jenis akun.
+- **Pencarian customer**
+  - `App\Services\CustomerSearchService` dan `CustomerDetailService` memakai endpoint customer AO; pembatasan memakai `user_link`.
+  - Endpoint `GET /customers/search`; pemilihan existing/prospek.
+- **Form kunjungan**
+  - `VisitController@manual` dan `@store`.
+  - Validasi saat ini: foto **wajib 1–3**, `jpeg/jpg/png/webp`, **maks 2 MB** per file; untuk customer baru: nama PIC, toko, HP, kota, provinsi wajib; alamat dan keterangan opsional (keterangan maks 500 karakter).
+  - Foto di-resize maksimal 1600 px, kualitas 80, diberi watermark nama toko, tanggal/jam WIB, dan koordinat.
+  - Data disimpan ke `vl_visits` dan `vl_visit_photos`; timestamp DB UTC, tampilan/watermark `Asia/Jakarta`.
+- **Sinkronisasi ke AO**
+  - Kunjungan existing/prospek ditulis ke `file_doctor_headers` dan `file_doctor_lists` (kegiatan `Visit`), sehingga muncul di AO File Doctor → Review.
+  - Calon prospek ditulis ke `ao_fast_prospects` dengan `source = visit_light` dan `visit_id`; pengajuan ke MIS tetap dari AO.
+  - AO memiliki model baca-saja `VlVisit`/`VlVisitPhoto`, route laporan, badge, dan modal foto.
+- **Pembatalan**
+  - `VisitController@cancel`: hanya visit customer baru milik sendiri selama prospek masih draft; draft prospek di-soft-delete; bukti foto/GPS tetap disimpan untuk audit.
+  - Visit customer existing belum bisa dibatalkan dari Visit Light karena File Doctor AO belum punya fitur hapus.
+- **Fitur tambahan di luar PRD**
+  - Rencana kunjungan (`vl_visit_plans`, `vl_visit_plan_items`), peta/nearby, check-in jarak, titik lokasi pengguna (`vl_user_places`), geo customer (`vl_customer_geo`), dan `trust_score`/`trust_level`/`gps_samples` pada visit.
+  - Ini perlu diputuskan: masuk dokumen terpisah atau ditambahkan ke PRD.
+
+### 3.4 Yang belum dikerjakan di kode
+
+- Integrasi data ke modul APM.
+- Pencatatan kunjungan APM (akun APM baru bisa login dan melihat beranda).
+- Field hasil diskusi dan sampling varian (saat ini hanya `note`).
+- Status/daftar “perlu dilengkapi” dan halaman pelengkapan.
+- Pengingat dan eskalasi.
+- Laporan/breakdown APM; AO baru sebatas File Doctor.
+- Review digital, tanda tangan customer, stempel.
+- Konversi Calon Prospek dan penautan visit lama.
+- Deteksi duplikat berbasis HP/nama toko.
+- Test otomatis fitur kunjungan (baru ada test login APM/AO di `tests/Feature/ApmLoginTest.php`).
+
+---
+
+## 4. Keputusan yang membuka jalan
+
+Urutan yang disarankan (bukan keputusan final):
+
+| Prioritas | Kode | Topik | Mengapa didahulukan |
+|---|---|---|---|
+| 1 | **KB-08** | Identitas APM | Bagian login sudah diputuskan (DB APM). Bagian integrasi data masih memblokir FR-12/15 dan fitur kunjungan APM. |
+| 2 | **KB-01** | Isian wajib & minimum foto | Menentukan validasi, status kelengkapan, dan TC-04/14/23. Kode saat ini sudah menetapkan aturan yang belum disetujui. |
+| 3 | **KB-04** | Kapan data belum lengkap terlihat di modul | Menentukan alur C1 dan ekspektasi manajer. |
+| 4 | **KB-05** | Cakupan akses | Menentukan hasil TC-07/19/20 dan desain otorisasi. |
+| 5 | **KB-10 / KB-12** | Batal-koreksi dan duplikat | Menentukan perilaku data yang sudah berjalan (pembatalan) dan Calon Prospek. |
+| 6 | **KB-13** | Penahapan | Menentukan urutan rilis dan menghindari pekerjaan tumpang tindih. |
+| 7 | KB-02/03/06/07/09/11 | Bukti, review, pengingat, offline, laporan, konversi | Penting, tetapi bisa menyusul setelah fondasi di atas. |
+
+**Syarat keluar dari fase dokumentasi (definition of ready):**
+
+1. KB-01, KB-04, KB-05, KB-10, KB-12, KB-13 sudah diputuskan dan dicatat di sheet 9; KB-08 sudah diputuskan untuk login, sedangkan integrasi data APM masih terbuka.
+2. FR/BR/TC yang terpengaruh sudah diperbarui; sheet 8A tetap konsisten.
+3. Ruang lingkup dan penahapan disetujui (sheet 1 + KB-13).
+4. Rencana uji dan lingkungan uji disepakati.
+5. Nama penyetuju dan tanggal persetujuan diisi di sheet 0.
+
+---
+
+## 5. Rencana lanjutan
+
+1. **Review internal v0.6** — pastikan sheet 0A sesuai kenyataan dan tidak ada usulan yang terbaca sebagai aturan final. Login APM sudah tercatat sebagai kondisi saat ini.
+2. **Sesi keputusan 1 (IT + manajer)** — lanjutkan KB-08 bagian integrasi data APM, lalu KB-01. Keluaran: kontrak data APM + keputusan isian wajib.
+3. **Sesi keputusan 2 (manajer)** — KB-04, KB-05, KB-10, KB-12, KB-13. Keluaran: model akses, definisi diterima, aturan batal/duplikat, penahapan.
+4. **Sesi keputusan 3** — KB-02, KB-03, KB-06, KB-07, KB-09, KB-11. Keluaran: bukti, review, pengingat, offline, laporan, konversi.
+5. **Perbarui dokumen** — setiap keputusan langsung mengubah sheet 3/4/5/8/9/11 dan 8A. Jangan menunda ke akhir.
+6. **Sinkronkan dokumen naratif** — perbarui `prd-visit-terpadu-ao-apm.md` ke v0.6 atau tandai sebagai arsip agar tidak ada dua versi yang dipercaya.
+7. **Setelah siap** — lanjut ke tugas implementasi T-10–T-17; T-17 (login APM) sudah selesai.
+
+Agenda rapat yang disarankan (60–90 menit):
+
+- 5 menit: posisi proyek dan batas fase (login APM selesai).
+- 15 menit: KB-08 bagian integrasi data APM.
+- 15 menit: KB-01 isian wajib + konsekuensi ke status kelengkapan.
+- 15 menit: KB-04/KB-05 definisi diterima dan akses.
+- 10 menit: KB-10/KB-12 batal dan duplikat.
+- 10 menit: KB-13 penahapan.
+- 5 menit: penutup, pemilik tindak lanjut, tanggal berikutnya.
+
+---
+
+## 6. Cara melanjutkan (handover)
+
+### Urutan baca
+
+1. `docs/BRD_PRD_Visit_Terpadu_AO_APM.xlsx` — sheet `Mulai di Sini` → `0. Ringkasan` → `0A. Kondisi Saat Ini vs Target`.
+2. Lanjut ke `1. Ruang Lingkup` → `5. Alur Proses` → `5B. Model Status & Transisi` → `5A. Contoh Pergerakan Data`.
+3. `9. Keputusan & Risiko` untuk melihat apa yang menunggu keputusan.
+4. `8. Kriteria Uji` dan `8A. Matriks Traceability` sebelum menyentuh kode.
+5. Dokumen ini untuk posisi dan rencana.
+
+### Di mana melihat implementasi
+
+- Login/SSO/APM: `app/Http/Controllers/Auth/`, `app/Services/UserApiService.php`, `app/Services/ApmUserService.php`, `app/Support/AccountType.php`, `app/Http/Middleware/AuthUser.php`, `app/Http/Middleware/AoOnly.php`.
+- Test login: `tests/Feature/ApmLoginTest.php`; konfigurasi koneksi APM di `config/database.php` (`apm`).
+- Form & simpan visit: `app/Http/Controllers/VisitController.php`, `resources/views/visit/`, `resources/views/partials/capture-fields.blade.php`.
+- Model & tabel: `app/Models/VlVisit.php`, `app/Models/VlVisitPhoto.php`, `app/Models/AoFastProspect.php`, `database/migrations/2026_11_19_*`.
+- Rencana/peta: `app/Http/Controllers/MappingController.php`, `database/migrations/2026_11_30_*`, `docs/rencana-pemetaan-visit.md`.
+- Status uji manual: `docs/status-implementasi.md`.
+
+### Aturan kerja fase ini
+
+- **Jangan mengubah kode** kecuali ada instruksi eksplisit; untuk perubahan berikutnya, pastikan keputusan terkait sudah disetujui atau dicatat sebagai keputusan sementara.
+- Login APM sudah memakai database APM, tetapi **belum ada integrasi data**; jangan menganggap akun APM bisa mencatat kunjungan sampai alur data disetujui.
+- Setiap asumsi baru dicatat di sheet 9, bukan disisipkan diam-diam ke aturan.
+- Setiap perubahan implementasi harus memperbarui sheet 0A dan 8A.
+- Jangan menghapus kolom “Status” atau “Keterangan”; justru itu yang menjaga agar dokumen tidak terbaca sebagai aturan final.
+- Gunakan istilah yang konsisten: existing, prospek, Calon Prospek, kelengkapan, penerimaan, persetujuan.
+
+---
+
+## 7. Batas tinjauan dan asumsi
+
+- Tinjauan kode langsung dilakukan pada repo **`visit_sales`**. Klaim tentang AO (`taskManagement`) diambil dari `docs/status-implementasi.md` dan PRD; **belum diverifikasi ulang** di repo AO pada sesi ini.
+- Repo APM dan sistem pusat tidak diperiksa langsung.
+- Status “berjalan” berarti pernah diuji di lokal (manual atau test otomatis), **bukan jaminan produksi**.
+- Login APM sudah diuji dengan test HTTP (username/email, password benar/salah, gating route) memakai data uji yang di-rollback. Uji dengan akun APM asli dan perangkat lapangan belum dilakukan.
+- Perilaku foto, field wajib, dan pembatalan dapat berubah setelah keputusan KB-01/KB-10; sheet 0A harus diperbarui saat itu terjadi.
+- Belum ada uji pengguna lapangan (kamera asli, sinyal lemah, perangkat APM) yang tercatat.
+- `docs/flowchart-kunjungan-toko.svg` dan `docs/mockup/index.html` belum diperbarui untuk pembatalan, model status 5B, login APM, dan FR baru; jangan dianggap sudah mencerminkan v0.6.
+- Dokumen naratif `prd-visit-terpadu-ao-apm.md` masih v0.1; sampai diperbarui, gunakan xlsx v0.6 sebagai acuan.
+
+---
+
+## 8. Log dokumen
+
+| Versi | Tanggal | Perubahan | Penyusun |
+|---|---|---|---|
+| 1.0 | 14-12-2026 | Tinjauan posisi awal; mencatat v0.5, kondisi implementasi, keputusan terbuka, dan rencana fase dokumentasi | Denny / OpenCode |
+| 1.1 | 14-12-2026 | Login APM dari database APM selesai beserta test; dokumen naik ke v0.6; sisa gap integrasi data APM dicatat | Denny / OpenCode |

@@ -37,7 +37,9 @@ Route::get('/akses', 'Auth\BypassLoginController@login')
 
 Route::middleware(['auth.user'])->group(function () {
     Route::get('/home', 'HomeController@index')->name('home');
+});
 
+Route::middleware(['auth.user', 'ao.only'])->group(function () {
     Route::get('/visit', 'VisitController@index')->name('visit.index');
     Route::get('/visit/create', 'VisitController@create')->name('visit.create');
     Route::get('/visit/form', 'VisitController@form')->name('visit.form');

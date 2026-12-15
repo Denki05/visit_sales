@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Support\AccountType;
 use App\Support\ModuleSso;
 use App\Support\OfficerIdentity;
 use Illuminate\Http\Request;
@@ -43,6 +44,9 @@ class ModuleSsoController extends Controller
             'username' => $username,
             'name' => (string) ($payload['name'] ?? ''),
             'division' => ($payload['division'] ?? null) ?: null,
+            'account_type' => AccountType::AO,
+            'account_role' => ($payload['division'] ?? null) ?: null,
+            'account_source' => 'sso',
         ]);
 
         Log::info('SSO Visit Light login', ['username' => $username]);

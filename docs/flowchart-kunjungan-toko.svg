@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="3030" viewBox="0 0 1600 3030" role="img" aria-labelledby="title desc">
+<title id="title">Alur bisnis kunjungan toko AO dan APM</title>
+<desc id="desc">Mockup flowchart usulan dari pencarian Existing dan Prospek hingga pencatatan, pelengkapan, penerimaan dan peninjauan.</desc>
+<style>
+  .bg{fill:#f5f7fa}.paper{fill:#fff;stroke:#dce4eb;stroke-width:2}.ink{fill:#152c40}.muted{fill:#506577}.blue{fill:#174c6c}.small{font:22px Arial,sans-serif}.body{font:25px Arial,sans-serif}.bold{font:bold 25px Arial,sans-serif}.h1{font:bold 42px Arial,sans-serif}.section{font:bold 20px Arial,sans-serif;letter-spacing:1px}.tag{font:bold 19px Arial,sans-serif}.node{fill:#fff;stroke:#32627d;stroke-width:2.5}.action{fill:#f1f8fc;stroke:#32627d;stroke-width:2.5}.decision{fill:#fff7e7;stroke:#a57218;stroke-width:2.5}.warn{fill:#fff9ee;stroke:#e6c883;stroke-width:2}.end{fill:#e9f5ef;stroke:#3e8465;stroke-width:2.5}.wire{fill:none;stroke:#426477;stroke-width:3;stroke-linejoin:round;marker-end:url(#arrow)}.dash{fill:none;stroke:#8c9da8;stroke-width:2;stroke-dasharray:7 6}.align{dominant-baseline:middle;text-anchor:middle}
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#426477"/></marker></defs>
+<rect class="bg" width="1600" height="3030"/>
+<rect class="paper" x="35" y="30" width="1530" height="2970" rx="18"/>
+<text x="85" y="105" class="section blue">DRAF DISKUSI · ALUR BISNIS</text>
+<text x="85" y="163" class="h1 ink">Kunjungan Toko Terpadu</text>
+<text x="85" y="205" class="body muted">Officer (modul AO) dan APM/SPG (modul APM)</text>
+<rect x="1270" y="83" width="228" height="43" rx="21" fill="#eaf2f7"/><text x="1384" y="106" class="tag blue align">USULAN PROSES</text>
+<line x1="85" y1="242" x2="1515" y2="242" stroke="#dce4eb" stroke-width="2"/>
+<text x="90" y="300" class="section muted">01  MENENTUKAN TOKO</text>
+<rect x="580" y="274" width="440" height="62" rx="31" class="end"/><text x="800" y="305" class="bold ink align">MULAI KUNJUNGAN</text>
+<path class="wire" d="M800 336 V360"/>
+<rect x="485" y="360" width="630" height="74" rx="8" class="action"/><text x="800" y="397" class="body ink align">Cari Existing atau Prospek yang boleh diakses</text>
+<path class="wire" d="M800 434 V465"/>
+<polygon points="800,465 1010,545 800,625 590,545" class="decision"/><text x="800" y="534" class="bold ink align">Kategori toko</text><text x="800" y="565" class="body ink align">ditemukan?</text>
+<path class="wire" d="M590 545 H385 V640"/><text x="425" y="529" class="tag blue align">EXISTING / PROSPEK</text>
+<path class="wire" d="M1010 545 H1215 V640"/><text x="1170" y="529" class="tag blue align">BELUM DITEMUKAN</text>
+<rect x="145" y="640" width="480" height="110" rx="8" class="node"/><text x="385" y="680" class="bold ink align">Pilih data toko</text><text x="385" y="715" class="small muted align">Existing atau Prospek yang berwenang</text>
+<rect x="975" y="640" width="480" height="110" rx="8" class="node"/><text x="1215" y="677" class="bold ink align">Catat Calon Prospek</text><text x="1215" y="712" class="small muted align">Identitas toko dan kontak yang tersedia</text>
+<path class="wire" d="M1215 750 V790"/>
+<rect x="975" y="790" width="480" height="145" rx="8" class="node"/><text x="1215" y="828" class="bold ink align">Periksa data serupa</text><text x="1215" y="864" class="small muted align">Tinjau bila ditemukan; tindakan mengikuti</text><text x="1215" y="894" class="small muted align">kebijakan duplikasi yang disepakati</text>
+<path d="M385 750 V770 H720 V970 H800 M1215 935 V970 H800" fill="none" stroke="#426477" stroke-width="3" stroke-linejoin="round"/><path class="wire" d="M800 970 V1010"/>
+<rect x="85" y="800" width="540" height="125" rx="8" class="warn"/><text x="110" y="834" class="tag ink">CATATAN BISNIS</text><text x="110" y="869" class="small ink">Tidak ditemukan bukan berarti pasti belum terdaftar.</text><text x="110" y="901" class="small ink">Pencatatan dapat tidak dilanjutkan.</text>
+<text x="90" y="1020" class="section muted">02  CATAT KUNJUNGAN</text>
+<rect x="485" y="1010" width="630" height="130" rx="8" class="action"/><text x="800" y="1045" class="bold ink align">Isi form visit cepat</text><text x="800" y="1080" class="small ink align">Nama PIC, toko, HP, kota, provinsi, alamat</text><text x="800" y="1110" class="small ink align">Keterangan singkat dan foto maksimal 3</text>
+<path class="wire" d="M800 1140 V1170"/>
+<polygon points="800,1170 1010,1248 800,1326 590,1248" class="decision"/><text x="800" y="1236" class="bold ink align">Syarat simpan</text><text x="800" y="1267" class="body ink align">terpenuhi?</text>
+<path class="wire" d="M590 1248 H370 V1060 H485"/><text x="459" y="1231" class="tag blue align">BELUM · PERBAIKI ISIAN</text>
+<path class="wire" d="M800 1326 V1360"/><text x="824" y="1348" class="tag blue">YA</text>
+<rect x="485" y="1360" width="630" height="76" rx="8" class="node"/><text x="800" y="1398" class="bold ink align">Simpan catatan kunjungan</text>
+<path class="wire" d="M800 1436 V1470"/>
+<text x="90" y="1485" class="section muted">03  LENGKAPI &amp; INGATKAN</text>
+<polygon points="800,1470 1010,1548 800,1626 590,1548" class="decision"/><text x="800" y="1535" class="bold ink align">Informasi kunjungan</text><text x="800" y="1567" class="body ink align">sudah lengkap?</text>
+<path class="wire" d="M590 1548 H385 V1660"/><text x="472" y="1531" class="tag blue align">BELUM</text>
+<rect x="145" y="1660" width="480" height="132" rx="8" class="node"/><text x="385" y="1696" class="bold ink align">Perlu Dilengkapi</text><text x="385" y="1730" class="small ink align">Masuk daftar tindak lanjut; pengingat</text><text x="385" y="1760" class="small muted align">sebagai usulan, jadwal belum diputuskan</text>
+<path class="wire" d="M385 1792 V1830"/>
+<rect x="145" y="1830" width="480" height="132" rx="8" class="node"/><text x="385" y="1866" class="bold ink align">Lengkapi kemudian</text><text x="385" y="1900" class="small ink align">Diskusi, varian sampling dan data lain</text><text x="385" y="1930" class="small muted align">Di kantor, rumah, atau saat memungkinkan</text>
+<path class="wire" d="M145 1896 H100 V1450 H800 V1470"/><text x="113" y="1815" class="tag blue" transform="rotate(-90 113 1815)">PERIKSA KEMBALI</text>
+<path class="wire" d="M1010 1548 H1215 V1745"/><text x="1105" y="1531" class="tag blue align">SUDAH</text>
+<rect x="975" y="1745" width="480" height="110" rx="8" class="end"/><text x="1215" y="1784" class="bold ink align">Kunjungan lengkap</text><text x="1215" y="1819" class="small muted align">Sesuai ketentuan yang disepakati</text>
+<path class="wire" d="M1215 1855 V2000 H800 V2028"/>
+<text x="90" y="2044" class="section muted">04  PENERIMAAN &amp; PENINJAUAN</text>
+<rect x="485" y="2028" width="630" height="110" rx="8" class="action"/><text x="800" y="2065" class="bold ink align">Tindak lanjut sesuai modul asal</text><text x="800" y="2102" class="small ink align">Officer → modul AO  ·  APM/SPG → modul APM</text>
+<path class="wire" d="M800 2138 V2168"/>
+<polygon points="800,2168 1010,2246 800,2324 590,2246" class="decision"/><text x="800" y="2234" class="bold ink align">Data sudah diterima</text><text x="800" y="2265" class="body ink align">modul tujuan?</text>
+<path class="wire" d="M1010 2246 H1215 V2350"/><text x="1105" y="2229" class="tag blue align">BELUM</text>
+<rect x="975" y="2350" width="480" height="112" rx="8" class="node"/><text x="1215" y="2387" class="bold ink align">Tindak lanjuti penerimaan</text><text x="1215" y="2422" class="small muted align">Belum dianggap diterima hingga berhasil</text>
+<path class="wire" d="M1455 2406 H1490 V2083 H1115"/><text x="1478" y="2310" class="tag blue" transform="rotate(-90 1478 2310)">TINDAK LANJUT</text>
+<path class="wire" d="M800 2324 V2338 H385 V2350"/><text x="670" y="2329" class="tag blue">YA</text>
+<rect x="125" y="2350" width="520" height="100" rx="8" class="node"/><text x="385" y="2385" class="bold ink align">Tinjau hasil kunjungan</text><text x="385" y="2418" class="small muted align">Manajer / peninjau sesuai aturan yang disepakati</text>
+<path class="wire" d="M385 2450 V2465 H800 V2480"/>
+<rect x="485" y="2480" width="630" height="76" rx="38" class="end"/><text x="800" y="2518" class="bold ink align">SELESAI · SIAP DITINDAKLANJUTI</text>
+<rect x="95" y="2610" width="1410" height="305" rx="10" class="warn"/>
+<text x="130" y="2653" class="bold ink">HAL YANG MASIH PERLU DISEPAKATI MANAJEMEN</text>
+<text x="130" y="2695" class="small ink">• Data wajib saat visit, minimum foto, serta kewajiban tanda tangan dan stempel customer.</text>
+<text x="130" y="2733" class="small ink">• Aturan data serupa; jadwal pengingat, eskalasi, pemblokiran, dan kedaluwarsa.</text>
+<text x="130" y="2771" class="small ink">• Kapan kunjungan belum lengkap terlihat di AO/APM; siapa Membuat, Verifikasi, dan Mengetahui.</text>
+<text x="130" y="2809" class="small ink">• Kriteria pelengkapan, peninjau, dan tindakan bila data belum diterima modul tujuan.</text>
+<line x1="130" y1="2842" x2="1470" y2="2842" stroke="#e6c883" stroke-width="2"/>
+<text x="130" y="2878" class="small ink">Catatan: diterima modul atau lengkap tidak otomatis berarti Calon Prospek disetujui menjadi customer.</text>
+<text x="95" y="2960" class="small muted">Alur utama menggambarkan penerimaan setelah lengkap; waktu tampilan data belum lengkap masih terbuka.</text>
+</svg>

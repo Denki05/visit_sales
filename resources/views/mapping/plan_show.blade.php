@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Rute Hari Ini — Visit Light')
+@section('title', 'Rute Hari Ini — Mobile Visit')
 
 @push('head')
 <style>

@@ -1,6 +1,26 @@
 @extends('layouts.app')
 
-@section('title', 'Masuk — Visit Light')
+@section('title', 'Masuk — Mobile Visit')
+
+@push('head')
+<style>
+    .float-field{margin-bottom:14px}
+    .float-wrap{position:relative}
+    .float-field .input{height:58px;padding:22px 14px 7px;font-size:15px}
+    .float-field .float-wrap.has-toggle .input{padding-right:48px}
+    .float-field label{
+        position:absolute;left:15px;top:50%;transform:translateY(-50%);
+        margin:0;padding:0 2px;font-size:14px;font-weight:500;color:#94a3b8;
+        pointer-events:none;transition:all .15s ease;
+    }
+    .float-field .input:focus + label,
+    .float-field .input:not(:placeholder-shown) + label,
+    .float-field .input:-webkit-autofill + label{
+        top:9px;transform:none;font-size:10px;font-weight:800;
+        letter-spacing:.35px;text-transform:uppercase;color:var(--cyan-dark);
+    }
+</style>
+@endpush
 
 @section('content')
 <div class="page" style="min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding-top:34px">
@@ -10,10 +30,7 @@
                     justify-content:center;color:#fff;font-size:36px;box-shadow:0 14px 30px rgba(8,145,178,.35)">
             <i class="bi bi-geo-alt-fill"></i>
         </div>
-        <h1 style="font-size:23px;font-weight:800;letter-spacing:-.5px;margin:0 0 6px">Visit Light</h1>
-        <p class="tiny muted" style="margin:0;line-height:1.6">
-            Input kunjungan cepat untuk AO.<br>Gunakan akun AO Anda.
-        </p>
+        <h1 style="font-size:23px;font-weight:800;letter-spacing:-.5px;margin:0">Mobile Visit</h1>
     </div>
 
     @if($errors->any())
@@ -24,16 +41,18 @@
 
     <form method="POST" action="{{ route('login.submit') }}">
         @csrf
-        <div class="field">
-            <label for="username">Username</label>
-            <input class="input" type="text" name="username" id="username"
-                   value="{{ old('username') }}" placeholder="Username AO" required autofocus autocomplete="username">
+        <div class="field float-field">
+            <div class="float-wrap">
+                <input class="input" type="text" name="username" id="username"
+                       value="{{ old('username') }}" placeholder=" " required autofocus autocomplete="username">
+                <label for="username">Username / Email</label>
+            </div>
         </div>
-        <div class="field">
-            <label for="password">Password</label>
-            <div style="position:relative">
+        <div class="field float-field">
+            <div class="float-wrap has-toggle">
                 <input class="input" type="password" name="password" id="password"
-                       placeholder="Password" required autocomplete="current-password" style="padding-right:48px">
+                       placeholder=" " required autocomplete="current-password">
+                <label for="password">Password</label>
                 <button type="button" id="togglePass"
                         style="position:absolute;right:12px;top:50%;transform:translateY(-50%);
                                border:0;background:none;color:#94a3b8;font-size:17px;padding:4px">
@@ -47,12 +66,8 @@
         </button>
     </form>
 
-    <p class="tiny muted" style="text-align:center;line-height:1.7;margin-top:18px">
-        Akun diverifikasi langsung ke server user.<br>Tidak perlu daftar akun baru.
-    </p>
-
     <p class="tiny" style="text-align:center;color:#94a3b8;margin-top:28px">
-        Visit Light 1.0 · tidak menyimpan password
+        Mobile Visit 1.0 · tidak menyimpan password
     </p>
 </div>
 @endsection

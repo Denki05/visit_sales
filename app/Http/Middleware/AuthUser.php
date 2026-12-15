@@ -8,8 +8,9 @@ use Illuminate\Http\Request;
 /**
  * Middleware login Visit Light.
  *
- * Sesi diisi oleh Auth\LoginController (API user AO) atau
- * Auth\ModuleSsoController (token portal). Tidak ada guard Eloquent.
+ * Sesi diisi oleh Auth\LoginController (API user AO atau database APM),
+ * Auth\ModuleSsoController (token portal), atau Auth\BypassLoginController.
+ * Tidak ada guard Eloquent.
  */
 class AuthUser
 {

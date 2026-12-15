@@ -1,10 +1,10 @@
-/* Visit Light - Service Worker
+/* Mobile Visit - Service Worker
  * Strategi:
  * - Halaman (navigasi)  : network-first, fallback ke cache lalu /offline
  * - Aset statis         : cache-first (ikon, css/js CDN, font)
  * - Request non-GET     : selalu ke jaringan (jangan pernah di-cache)
  */
-const VERSION = 'vl-v1';
+const VERSION = 'vl-v2';
 const STATIC_CACHE = VERSION + '-static';
 const PAGE_CACHE = VERSION + '-pages';
 

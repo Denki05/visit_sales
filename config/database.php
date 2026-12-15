@@ -63,6 +63,30 @@ return [
             ]) : [],
         ],
 
+        /*
+        | Koneksi baca khusus akun APM (database aplikasi APM).
+        | Hanya dipakai untuk verifikasi login; Visit Light tidak menulis
+        | ke database APM. Kredensial diisi lewat APM_DB_* di .env.
+        */
+        'apm' => [
+            'driver' => 'mysql',
+            'host' => env('APM_DB_HOST', env('DB_HOST', '127.0.0.1')),
+            'port' => env('APM_DB_PORT', env('DB_PORT', '3306')),
+            'database' => env('APM_DB_DATABASE', 'ppi_apm'),
+            'username' => env('APM_DB_USERNAME', env('DB_USERNAME', 'root')),
+            'password' => env('APM_DB_PASSWORD', env('DB_PASSWORD', '')),
+            'unix_socket' => env('APM_DB_SOCKET', ''),
+            'charset' => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'strict' => true,
+            'engine' => null,
+            'options' => extension_loaded('pdo_mysql') ? array_filter([
+                PDO::MYSQL_ATTR_SSL_CA => env('APM_MYSQL_ATTR_SSL_CA'),
+            ]) : [],
+        ],
+
         'pgsql' => [
             'driver' => 'pgsql',
             'url' => env('DATABASE_URL'),

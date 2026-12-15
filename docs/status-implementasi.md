@@ -5,24 +5,36 @@ kunjungan customer existing (foto 1600 px + watermark, baris File Doctor
 terbentuk, lolos query Review), input customer baru (draft
 `ao_fast_prospects` + `visit_id`), penolakan foto > 2 MB, simpan manual
 saat font watermark tidak ada (fallback), dan proxy wilayah
-provinsi → kota. Uji visual penuh di perangkat (kamera asli) belum
-dilakukan.
+provinsi → kota. Login APM dari database `ppi_apm` (username/email) diuji
+dengan test HTTP; akun APM ditandai dan ditolak di route kunjungan AO.
+Uji visual penuh di perangkat (kamera asli) belum dilakukan.
 
 ---
 
 ## Visit Light (`visit_sales`)
 
-- **Login** — `App\Services\UserApiService` + `Auth\LoginController`.
+- **Login AO** — `App\Services\UserApiService` + `Auth\LoginController`.
   Ambil `GET {USER_API_URL}/superusers` dengan `X-API-KEY`, cocokkan
   username lalu `password_verify()`. Tidak ada tabel user lokal.
+- **Login APM** — `App\Services\ApmUserService` membaca tabel `users` di
+  database APM (koneksi `apm`, `APM_DB_*`). Login menerima **username
+  atau email** karena sebagian akun APM tidak punya username; password
+  diverifikasi dengan `password_verify()`. Session diberi
+  `account_type = apm`, `account_role`, `account_source = apm_db`, dan
+  `user_link` berawalan `apm:` agar tidak bertabrakan dengan AO. DB APM
+  hanya dibaca; Visit Light tidak menulis ke sana.
+- **Pemisahan akses** — middleware `ao.only` (`App\Http\Middleware\AoOnly`)
+  menjaga route visit, pencarian customer, rencana, dan pengaturan.
+  Akun APM diarahkan ke beranda dengan pesan bahwa kunjungan APM belum
+  tersedia. Beranda menampilkan penanda AO/APM.
 - **SSO** — `/module-sso` dengan kode modul `VST`
   (`Auth\ModuleSsoController`). Portal `ppi-dist` sudah memiliki entri
   `VST` (`MODULE_VST_URL`); user harus dicentang `VST` di
   Superuser → Module Access (akun superuser dengan `modul_akses` NULL
-  otomatis melihat semua modul).
+  otomatis melihat semua modul). SSO saat ini mengisi akun sebagai AO.
 - **Middleware** — `auth.user` (`App\Http\Middleware\AuthUser`), session
   memakai kunci yang sama dengan AO: `user_id`, `user_link`, `username`,
-  `division`.
+  `division`, ditambah `account_type`, `account_role`, `account_source`.
 - **Data** — tabel `vl_visits` dan `vl_visit_photos` di database
   `agenda_ao`. Draft customer baru ditulis ke `ao_fast_prospects`
   (`source = visit_light`, `visit_id`).
@@ -100,6 +112,11 @@ CUSTOMER_API_BASE_URL=...
 CUSTOMER_API_PASSWORD=...
 MODULE_SSO_KEY=...
 VISIT_LIGHT_URL=...
+APM_DB_HOST=127.0.0.1
+APM_DB_PORT=3306
+APM_DB_DATABASE=ppi_apm
+APM_DB_USERNAME=...
+APM_DB_PASSWORD=...
 ```
 
 `taskManagement/.env`
@@ -142,3 +159,11 @@ browser AO, karena foto laporan dibuka langsung dari folder tersebut.
   (`upload_max_filesize` ≥ 2M, `post_max_size` ≥ 8M untuk 3 foto).
 - Form manual butuh akses keluar ke `www.emsifa.com` (proxy wilayah,
   cache 24 jam). Bila hosting memblokir, provinsi/kota tidak termuat.
+- Login APM membutuhkan koneksi baca ke database APM (`APM_DB_*`).
+  Bila kredensial belum diisi, login AO tetap berjalan; login APM akan
+  gagal dengan pesan server akun tidak dapat dihubungi.
+- Test otomatis login: `php vendor/bin/phpunit --filter ApmLoginTest`.
+  Test memakai koneksi `apm` di dalam transaksi dan me-rollback data uji,
+  sehingga akun APM asli tidak berubah. `phpunit.xml` memakai
+  `APP_URL=http://localhost` agar route `/login` tidak terkena subfolder
+  `APP_URL` lokal.

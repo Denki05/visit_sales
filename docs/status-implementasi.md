@@ -325,6 +325,51 @@ pada viewport 390 px menunjukkan `scrollWidth = 390` (tanpa overflow),
 empat tab masing-masing 85 px, grafik 7 batang, dan kartu kunjungan
 `flex-direction: row`.
 
+### Test otomatis kunjungan & rute — 15 Desember 2026
+
+Perubahan lokal, belum di-commit. Melengkapi `ApmLoginTest` yang baru
+mencakup login.
+
+- `tests/UsesAgendaDatabase.php` — trait yang menjalankan test di koneksi
+  `mysql` (database lokal dari `.env`) memakai `DatabaseTransactions`,
+  sehingga data uji selalu di-rollback. `phpunit.xml` tidak lagi menimpa
+  `DB_DATABASE` ke `:memory:` agar koneksi bernama `mysql` membaca nama
+  database dari `.env` (pola sama dengan koneksi `apm`).
+- `tests/Feature/VisitFeatureTest.php` (10 test) — tamu diarahkan ke login;
+  daftar kunjungan hanya milik sendiri, menyembunyikan kunjungan batal,
+  filter tab `existing`/`prospect`/`manual` + pencarian; detail mengikuti
+  konteks kembali (`ref=home`, `from_plan` milik sendiri, mengabaikan
+  `from_plan` user lain) dan tidak memuat tombol lama; detail/batal milik
+  user lain 404; batal kunjungan manual men-soft-delete draft prospek dan
+  menyembunyikannya dari daftar; batal ditolak bila prospek sudah diajukan
+  atau customer terdaftar; validasi simpan wajib foto dan isian manual;
+  `ref` diteruskan picker → konfirmasi lokasi; jarak check-in dihitung dari
+  titik customer (hijau untuk jarak dekat).
+- `tests/Feature/RoutePlanTest.php` (12 test) — daftar rute hanya milik
+  sendiri, label tanggal dan progres, akar tab tanpa panah kembali; detail
+  rute user lain 404; konteks kembali detail dan buat rute; simpan rute
+  menutup rute aktif lama dan mengurutkan toko terdekat dari titik mulai;
+  simpan rute dengan toko baru serta validasi pilihan kosong/nama toko;
+  customer bukan milik user ditolak; lewati hanya untuk item `pending`;
+  selesaikan rute; mampir menambah toko di akhir dan menolak duplikat/toko
+  tak dikenal; toko sekitar menandai toko yang sudah di rute; daftar
+  customer rute memuat koordinat; akun APM ditolak di `/rencana`.
+- `tests/Feature/VisitStoreFlowTest.php` (4 test) — alur inti simpan
+  kunjungan: customer terdaftar menulis foto + File Doctor header/list
+  (`path_dir` `vl:Y/m/d/file.jpg`), mengubah item rute jadi `visited`, dan
+  JSON `next` berisi toko berikutnya; customer baru membuat draft prospek
+  (`source=visit_light`, `phone_norm`, `visit_id`) tanpa File Doctor;
+  ringkasan toko berikutnya untuk rute selesai dan kunjungan tambahan
+  (`is_extra`, `from_plan=false`); penolakan lebih dari 3 foto serta jalur
+  non-JSON redirect ke detail dengan `ref`. File foto uji dihapus di
+  `tearDown`.
+
+**Verifikasi:** `php -l` 3 file test + trait lulus; `phpunit` penuh lulus
+**33 test, 255 assertion** (termasuk `ApmLoginTest`); data baseline
+(`vl_visits` id 8, `vl_visit_plans` id 2) tetap ada, tidak ada sisa data
+uji user `ao-test`, dan folder `public/uploads/visit-light` hanya berisi
+file unggahan pengguna asli setelah test dijalankan.
+
 ## AO (`taskManagement`)
 
 - Model baca-saja `App\Models\VlVisit`, `App\Models\VlVisitPhoto`.

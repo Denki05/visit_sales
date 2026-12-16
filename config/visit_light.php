@@ -7,6 +7,9 @@ return [
     // Kosong = deteksi otomatis dari document root + base path aplikasi.
     'upload_root' => env('VISIT_LIGHT_UPLOAD_ROOT'),
 
+    // Path font TTF untuk watermark foto. Kosong = public/fonts/ARIALBD.TTF.
+    'watermark_font' => env('VISIT_LIGHT_WATERMARK_FONT'),
+
     // Titik kantor bawaan (dipakai bila user belum menyimpan titik sendiri).
     'office' => [
         'label' => env('VISIT_OFFICE_LABEL', 'Kantor'),

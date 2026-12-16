@@ -327,8 +327,12 @@ class VisitController extends Controller
         $planItem = $this->resolvePlanItem($data['plan_item_id'] ?? null);
         $trust = $this->evaluateTrust($data, $isManual, $planItem);
 
+        // Foto ditulis ke disk di dalam transaksi. Bila transaksi gagal,
+        // file yang sudah tertulis harus dihapus agar tidak menjadi yatim.
+        $writtenPhotos = [];
+
         try {
-            $visit = DB::transaction(function () use ($request, $data, $isManual, $pic, $detail, $planItem, $trust) {
+            $visit = DB::transaction(function () use ($request, $data, $isManual, $pic, $detail, $planItem, $trust, &$writtenPhotos) {
                 $visit = VlVisit::create([
                     'customer_id' => $isManual ? null : $data['customer_id'],
                     'customer_name' => $isManual ? $data['perusahaan'] : $data['customer_name'],
@@ -393,7 +397,7 @@ class VisitController extends Controller
                     ]);
                 }
 
-                $photoPaths = $this->storePhotos($visit, $request->file('photos'), $data);
+                $photoPaths = $this->storePhotos($visit, $request->file('photos'), $data, $writtenPhotos);
 
                 if (!$isManual) {
                     $this->pushToFileDoctor($visit, $detail, $data, $photoPaths);
@@ -402,6 +406,7 @@ class VisitController extends Controller
                 return $visit;
             });
         } catch (\Throwable $e) {
+            $this->removeStoredPhotos($writtenPhotos);
             Log::error('Visit Light gagal menyimpan kunjungan', ['error' => $e->getMessage()]);
 
             if ($request->expectsJson()) {
@@ -502,7 +507,7 @@ class VisitController extends Controller
         ];
     }
 
-    private function storePhotos(VlVisit $visit, array $files, array $data): array
+    private function storePhotos(VlVisit $visit, array $files, array $data, array &$written = []): array
     {
         $now = Carbon::now('Asia/Jakarta');
         $relDir = $now->format('Y/m/d');
@@ -541,6 +546,10 @@ class VisitController extends Controller
                 throw new \RuntimeException('Foto gagal ditulis ke disk: ' . VisitPhotoStorage::absolute($path) . '. Periksa izin tulis folder uploads.');
             }
 
+            // Catat file yang sudah tertulis agar bisa dibersihkan bila
+            // transaksi (atau penulisan File Doctor) gagal setelah ini.
+            $written[] = VisitPhotoStorage::absolute($path);
+
             $visit->photos()->create([
                 'file' => $path,
                 'gps_latitude' => $data['gps_latitude'] ?? null,
@@ -554,6 +563,15 @@ class VisitController extends Controller
         return $saved;
     }
 
+    private function removeStoredPhotos(array $absolutePaths): void
+    {
+        foreach (array_unique($absolutePaths) as $path) {
+            if (is_file($path)) {
+                @unlink($path);
+            }
+        }
+    }
+
     /**
      * Tulis kunjungan customer existing ke File Doctor AO.
      *
@@ -561,7 +579,7 @@ class VisitController extends Controller
      * tetap muat di kolom varchar(225) bersama beberapa foto. AO membentuk URL
      * lengkap dari VISIT_LIGHT_URL saat menampilkan media.
      */
-    private function pushToFileDoctor(VlVisit $visit, ?array $detail, array $data, array $photoPaths): void
+    protected function pushToFileDoctor(VlVisit $visit, ?array $detail, array $data, array $photoPaths): void
     {
         if (!$photoPaths) {
             return;
@@ -624,7 +642,7 @@ class VisitController extends Controller
     {
         $width = $image->width();
         $height = $image->height();
-        $fontPath = public_path('fonts/ARIALBD.TTF');
+        $fontPath = (string) (config('visit_light.watermark_font') ?: public_path('fonts/ARIALBD.TTF'));
         $hasFont = is_file($fontPath) && is_readable($fontPath);
 
         if (!$hasFont) {

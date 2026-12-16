@@ -11,6 +11,24 @@ Uji visual penuh di perangkat (kamera asli) belum dilakukan.
 
 ---
 
+## Penyelarasan dokumen — 16 Desember 2026
+
+- `docs/BRD_PRD_Visit_Terpadu_AO_APM.xlsx` naik **0.6 → 0.7**; versi 0.6 disimpan di
+  `docs/arsip/BRD_PRD_Visit_Terpadu_AO_APM_v0.6.xlsx`.
+- Sheet yang diperbarui: `0. Ringkasan` (versi, riwayat, referensi),
+  `Mulai di Sini` (posisi proyek), `0A` (login diuji otomatis, rencana & peta,
+  33 test), `8A` (status FR-01/04/14), `11` (status per 16-12: T-06, T-09,
+  T-10, T-11, T-12, T-15), dan `12` (konteks v0.7).
+- Tidak ada aturan bisnis atau keputusan baru; hanya kondisi saat ini yang
+  diselaraskan dengan kode dan test.
+- `docs/tinjauan-posisi-pengerjaan.md` naik ke v1.3 dan mengacu ke v0.7.
+
+**Verifikasi:** workbook terbaca ulang (19 sheet, data validation dan freeze
+pane utuh), `php vendor/bin/phpunit` tetap **33 test / 255 assertion** lulus.
+Tampilan visual xlsx belum dibuka manual di Excel.
+
+---
+
 ## Visit Light (`visit_sales`)
 
 ### Pembaruan UI/UX — 15 Desember 2026

@@ -2,10 +2,10 @@
 
 | Item | Isi |
 |---|---|
-| Tanggal tinjauan | 15 Desember 2026 |
+| Tanggal tinjauan | 16 Desember 2026 |
 | Fase saat ini | **Implementasi bertahap** — alur kunjungan & rute AO selesai dan teruji otomatis; login APM selesai; pencatatan kunjungan & integrasi data APM belum |
-| Dokumen utama | `docs/BRD_PRD_Visit_Terpadu_AO_APM.xlsx` versi **0.6** |
-| Versi sebelumnya | `docs/arsip/BRD_PRD_Visit_Terpadu_AO_APM_v0.4.xlsx` |
+| Dokumen utama | `docs/BRD_PRD_Visit_Terpadu_AO_APM.xlsx` versi **0.7** |
+| Versi sebelumnya | `docs/arsip/BRD_PRD_Visit_Terpadu_AO_APM_v0.6.xlsx` |
 | Disusun oleh | Denny / OpenCode |
 | Tujuan | Agar siapa pun yang melanjutkan tahu posisi proyek, apa yang sudah ada, apa yang belum, dan keputusan apa yang harus diambil lebih dulu |
 
@@ -20,20 +20,20 @@ Proyek berada di **fase implementasi bertahap**. Alur kunjungan dan rute untuk A
 
 Yang sudah ada:
 
-1. **Dokumentasi** — BRD/PRD xlsx sudah naik dari 0.5 ke 0.6, dengan tambahan kondisi saat ini (as-is), NFR, model status, traceability, dan decision log. Dokumen naratif lama (`prd-visit-terpadu-ao-apm.md`) masih versi 0.1 dan belum disinkronkan.
+1. **Dokumentasi** — BRD/PRD xlsx sudah naik ke 0.7, dengan kondisi saat ini (as-is), NFR, model status, traceability, decision log, serta penyelarasan alur kunjungan/rute AO dan 33 test otomatis. Dokumen naratif lama (`prd-visit-terpadu-ao-apm.md`) masih versi 0.1 dan belum disinkronkan.
 2. **Implementasi Visit Light untuk AO** — sudah berjalan: login AO/SSO, pencarian customer, form kunjungan existing dan customer baru, foto + watermark + GPS, penyimpanan `vl_visits`, sinkronisasi ke AO File Doctor, draft `ao_fast_prospects`, pembatalan kunjungan draft, serta **rencana kunjungan/rute + peta** (di luar PRD). UI/UX-nya sudah dipadatkan untuk penggunaan lapangan (bottom sheet, navigasi bawah, area sentuh 44 px, bahasa awam).
 3. **Implementasi login untuk APM** — sudah ada. Akun APM diverifikasi ke tabel `users` di database APM memakai username atau email, lalu ditandai `account_type = apm`. Route kunjungan AO-saja ditolak untuk APM sampai alur data APM disetujui. Pencatatan kunjungan APM dan integrasi datanya **belum ada**.
 4. **Pengujian otomatis** — 15 Desember 2026 suite berisi **33 test / 255 assertion** (login APM, daftar & detail kunjungan, pembatalan, validasi simpan, alur simpan + File Doctor, serta 12 test rute). Status “berjalan” berarti lulus di lokal, bukan audit produksi.
 5. **Fitur yang belum ada di kode** — pencatatan kunjungan APM, hasil diskusi, sampling varian, status “perlu dilengkapi”, pengingat, laporan/breakdown APM, review digital, konversi Calon Prospek, dan deteksi duplikat.
 6. **Keputusan bisnis** — KB-08 sudah diputuskan untuk bagian login (memakai database APM); bagian integrasi data APM masih terbuka. KB-01 dan keputusan lain masih terbuka.
 
-Kalimat singkat untuk melanjutkan: **alur kunjungan dan rute AO sudah jalan dan teruji otomatis; jangan membuka alur kunjungan APM sebelum integrasi data APM dan KB-01, KB-04, KB-05, KB-10, KB-12, KB-13 diputuskan. Gunakan v0.6 sebagai baseline.**
+Kalimat singkat untuk melanjutkan: **alur kunjungan dan rute AO sudah jalan dan teruji otomatis; jangan membuka alur kunjungan APM sebelum integrasi data APM dan KB-01, KB-04, KB-05, KB-10, KB-12, KB-13 diputuskan. Gunakan v0.7 sebagai baseline.**
 
 ---
 
 ## 2. Peta posisi per area
 
-| Area | Dokumen (v0.6) | Implementasi | Keputusan | Langkah berikut |
+| Area | Dokumen (v0.7) | Implementasi | Keputusan | Langkah berikut |
 |---|---|---|---|---|
 | Login & identitas | FR-01, BR-14, KB-08 | **Berjalan (AO + login APM)** | Login APM via DB APM diputuskan; integrasi data terbuka | Rancang integrasi data APM |
 | Pencarian existing/prospek | FR-02 | Berjalan (AO) | Cakupan APM terbuka | Tentukan batas data APM |
@@ -58,8 +58,9 @@ Kalimat singkat untuk melanjutkan: **alur kunjungan dan rute AO sudah jalan dan 
 
 | File | Isi / status |
 |---|---|
-| `docs/BRD_PRD_Visit_Terpadu_AO_APM.xlsx` | **v0.6**, 19 sheet. Dokumen utama untuk diskusi manajemen dan tim pelaksana. |
-| `docs/arsip/BRD_PRD_Visit_Terpadu_AO_APM_v0.4.xlsx` | Arsip versi sebelumnya, untuk membandingkan perubahan. |
+| `docs/BRD_PRD_Visit_Terpadu_AO_APM.xlsx` | **v0.7**, 19 sheet. Dokumen utama untuk diskusi manajemen dan tim pelaksana. |
+| `docs/arsip/BRD_PRD_Visit_Terpadu_AO_APM_v0.6.xlsx` | Arsip versi sebelumnya (login APM), untuk membandingkan perubahan. |
+| `docs/arsip/BRD_PRD_Visit_Terpadu_AO_APM_v0.4.xlsx` | Arsip versi lama, untuk membandingkan perubahan. |
 | `docs/prd-visit-terpadu-ao-apm.md` | PRD naratif **v0.1**. Masih memuat tujuan awal (termasuk target ≤60 detik dan breakdown per user/periode). **Belum disinkronkan dengan v0.5.** |
 | `docs/spesifikasi-visit-light.md` | Spesifikasi teknis Visit Light. Menjadi rujukan perilaku aplikasi. |
 | `docs/status-implementasi.md` | Catatan status implementasi, uji manual lokal, dan **33 test otomatis** (15 Des 2026). |
@@ -68,7 +69,7 @@ Kalimat singkat untuk melanjutkan: **alur kunjungan dan rute AO sudah jalan dan 
 | `docs/mockup/index.html` | Mockup UI Visit Light (alur input kunjungan cepat). |
 | `docs/mockup/alur-rute-atm.html` | Mockup fitur rute/ATM; tidak terkait langsung dengan PRD ini. |
 
-Catatan: dokumen naratif v0.1 dan xlsx v0.6 sekarang berbeda. Untuk sementara, **xlsx adalah acuan**; md sebaiknya diperbarui atau ditandai sebagai arsip setelah v0.6 disetujui.
+Catatan: dokumen naratif v0.1 dan xlsx v0.7 sekarang berbeda. Untuk sementara, **xlsx adalah acuan**; md sebaiknya diperbarui atau ditandai sebagai arsip setelah v0.7 disetujui.
 
 ### 3.2 Perubahan xlsx 0.4 → 0.5
 
@@ -123,6 +124,19 @@ Tidak mengubah xlsx; perubahan ada di kode dan `docs/status-implementasi.md`.
 | Pengujian | `tests/UsesAgendaDatabase.php` + 3 file test baru (26 test) melengkapi `ApmLoginTest`; total **33 test / 255 assertion** lulus. `phpunit.xml` tidak lagi menimpa `DB_DATABASE` ke `:memory:` agar test memakai koneksi `mysql` dari `.env` dengan rollback transaksi. |
 
 Catatan: beberapa perubahan view masuk commit `ae97a65`; test dan pembaruan status masuk `6d25999`. Satu foto uji sempat ikut ter-commit di `public/uploads/visit-light/` dan sudah dikeluarkan dari git.
+
+### 3.2c Perubahan xlsx 0.6 → 0.7 (penyelarasan kondisi)
+
+Tidak ada aturan bisnis baru; yang diperbarui hanya kondisi saat ini dan status tugas.
+
+| Sheet | Perubahan |
+|---|---|
+| `0. Ringkasan` | Versi 0.7 (16-12-2026), riwayat 0.7, referensi telaah 16-12, catatan penyelarasan. |
+| `Mulai di Sini` | Posisi proyek: alur kunjungan & rute AO berjalan dengan 33 test otomatis; rute/peta di luar PRD; versi dokumen 0.7. |
+| `0A. Kondisi Saat Ini vs Target` | Basis 16-12-2026; login dicatat diuji otomatis; rencana & peta diperluas (rute hari ini, riwayat, catat toko lain, toko sekitar); pengujian menjadi 33 test / 255 assertion. |
+| `8A. Matriks Traceability` | Status FR-01, FR-04, FR-14 menyebut test otomatis; catatan traceability diperbarui. |
+| `11. Tugas & File` | Status per 16-12-2026; T-06, T-09, T-10, T-11, T-12, T-15 disesuaikan dengan kode dan test saat ini. |
+| `12. Prompt AI Agent` | Konteks v0.7: alur kunjungan/rute AO berjalan, tetap larangan membuka alur APM sebelum KB-08 integrasi. |
 
 ### 3.3 Implementasi yang sudah ada (repo `visit_sales`)
 
@@ -202,13 +216,13 @@ Urutan yang disarankan (bukan keputusan final):
 
 ## 5. Rencana lanjutan
 
-1. **Rapikan dokumen** — tinjauan ini diperbarui ke v1.2 (15 Des), label “belum di-commit” di `status-implementasi.md` dihapus, dan foto uji dikeluarkan dari git.
-2. **Review internal v0.6** — pastikan sheet 0A sesuai kenyataan dan tidak ada usulan yang terbaca sebagai aturan final. Login APM dan alur kunjungan/rute AO sudah tercatat sebagai kondisi saat ini.
+1. **Sinkronkan dokumen** — xlsx naik ke v0.7 dan tinjauan ke v1.3 (16 Des): kondisi 33 test, alur kunjungan/rute AO, serta status tugas sudah selaras. Arsip v0.6 tersimpan di `docs/arsip/`.
+2. **Review internal v0.7** — pastikan sheet 0A sesuai kenyataan dan tidak ada usulan yang terbaca sebagai aturan final. Login APM dan alur kunjungan/rute AO sudah tercatat sebagai kondisi saat ini.
 3. **Sesi keputusan 1 (IT + manajer)** — lanjutkan KB-08 bagian integrasi data APM, lalu KB-01. Keluaran: kontrak data APM + keputusan isian wajib.
 4. **Sesi keputusan 2 (manajer)** — KB-04, KB-05, KB-10, KB-12, KB-13. Keluaran: model akses, definisi diterima, aturan batal/duplikat, penahapan.
 5. **Sesi keputusan 3** — KB-02, KB-03, KB-06, KB-07, KB-09, KB-11. Keluaran: bukti, review, pengingat, offline, laporan, konversi.
 6. **Perbarui dokumen** — setiap keputusan langsung mengubah sheet 3/4/5/8/9/11 dan 8A. Jangan menunda ke akhir.
-7. **Sinkronkan dokumen naratif** — perbarui `prd-visit-terpadu-ao-apm.md` ke v0.6 atau tandai sebagai arsip agar tidak ada dua versi yang dipercaya.
+7. **Sinkronkan dokumen naratif** — perbarui `prd-visit-terpadu-ao-apm.md` ke v0.7 atau tandai sebagai arsip agar tidak ada dua versi yang dipercaya.
 8. **Putuskan penempatan fitur rute/peta** — masuk PRD atau dokumen terpisah; saat ini fitur sudah berjalan tanpa payung PRD.
 9. **Setelah keputusan siap** — lanjut ke tugas implementasi yang tersisa: integrasi data APM, pencatatan kunjungan APM, field hasil diskusi/sampling, kelengkapan & pengingat, laporan/breakdown, review/TTD, konversi, dan duplikat. T-17 (login APM) sudah selesai; alur kunjungan & rute AO juga sudah berjalan.
 
@@ -265,8 +279,9 @@ Agenda rapat yang disarankan (60–90 menit):
 - Fitur rute/peta berjalan di luar PRD; jangan menganggapnya sudah disetujui sebagai lingkup resmi.
 - Perilaku foto, field wajib, dan pembatalan dapat berubah setelah keputusan KB-01/KB-10; sheet 0A harus diperbarui saat itu terjadi.
 - Belum ada uji pengguna lapangan (kamera asli, sinyal lemah, perangkat APM) yang tercatat.
-- `docs/flowchart-kunjungan-toko.svg` dan `docs/mockup/index.html` belum diperbarui untuk pembatalan, model status 5B, login APM, dan FR baru; jangan dianggap sudah mencerminkan v0.6.
-- Dokumen naratif `prd-visit-terpadu-ao-apm.md` masih v0.1; sampai diperbarui, gunakan xlsx v0.6 sebagai acuan.
+- `docs/flowchart-kunjungan-toko.svg` dan `docs/mockup/index.html` belum diperbarui untuk pembatalan, model status 5B, login APM, dan FR baru; jangan dianggap sudah mencerminkan v0.7.
+- Dokumen naratif `prd-visit-terpadu-ao-apm.md` masih v0.1; sampai diperbarui, gunakan xlsx v0.7 sebagai acuan.
+- Penyelarasan xlsx v0.7 hanya memperbarui kondisi dan status tugas; tidak ada keputusan bisnis baru yang diambil.
 
 ---
 
@@ -277,3 +292,4 @@ Agenda rapat yang disarankan (60–90 menit):
 | 1.0 | 14-12-2026 | Tinjauan posisi awal; mencatat v0.5, kondisi implementasi, keputusan terbuka, dan rencana fase dokumentasi | Denny / OpenCode |
 | 1.1 | 14-12-2026 | Login APM dari database APM selesai beserta test; dokumen naik ke v0.6; sisa gap integrasi data APM dicatat | Denny / OpenCode |
 | 1.2 | 15-12-2026 | Mencatat alur kunjungan & rute AO, penyempurnaan UI/UX, dan 33 test otomatis; label “belum di-commit” dirapikan; rencana lanjutan diperbarui | Denny / OpenCode |
+| 1.3 | 16-12-2026 | xlsx naik ke v0.7 (kondisi as-is, status tugas, traceability, konteks agen); arsip v0.6 ditambahkan; tinjauan diselaraskan | Denny / OpenCode |

@@ -13,23 +13,67 @@ Uji visual penuh di perangkat (kamera asli) belum dilakukan.
 
 ## Penyelarasan dokumen — 16 Desember 2026
 
-- `docs/BRD_PRD_Visit_Terpadu_AO_APM.xlsx` naik **0.6 → 0.7**; versi 0.6 disimpan di
-  `docs/arsip/BRD_PRD_Visit_Terpadu_AO_APM_v0.6.xlsx`.
+- `docs/BRD_PRD_Visit_Terpadu_AO_APM.xlsx` naik **0.6 → 0.8**; versi 0.6 dan
+  0.7 disimpan di `docs/arsip/BRD_PRD_Visit_Terpadu_AO_APM_v0.6.xlsx` dan
+  `..._v0.7.xlsx`.
 - Sheet yang diperbarui: `0. Ringkasan` (versi, riwayat, referensi),
   `Mulai di Sini` (posisi proyek), `0A` (login diuji otomatis, rencana & peta,
-  33 test), `8A` (status FR-01/04/14), `11` (status per 16-12: T-06, T-09,
-  T-10, T-11, T-12, T-15), dan `12` (konteks v0.7).
+  45 test), `8A` (status FR-01/04/14), `11` (status per 16-12: T-06, T-09,
+  T-10, T-11, T-12, T-15), dan `12` (konteks v0.8).
 - Tidak ada aturan bisnis atau keputusan baru; hanya kondisi saat ini yang
   diselaraskan dengan kode dan test.
-- `docs/tinjauan-posisi-pengerjaan.md` naik ke v1.3 dan mengacu ke v0.7.
+- `docs/tinjauan-posisi-pengerjaan.md` naik ke v1.4 dan mengacu ke v0.8.
 
 **Verifikasi:** workbook terbaca ulang (19 sheet, data validation dan freeze
-pane utuh), `php vendor/bin/phpunit` tetap **33 test / 255 assertion** lulus.
+pane utuh), `php vendor/bin/phpunit` lulus **45 test / 341 assertion**.
 Tampilan visual xlsx belum dibuka manual di Excel.
 
 ---
 
 ## Visit Light (`visit_sales`)
+
+### Penguatan test, transaksi, dan keamanan — 16 Desember 2026
+
+- **Test baru (12 test):**
+  - `tests/Feature/VisitPhotoTest.php` (6) — server menolak foto > 2 MB
+    (`max:2048`) dan file non-foto; foto 2000×1000 diperkecil ke 1600×800
+    dan pita watermark terdeteksi dari piksel; font watermark hilang tidak
+    menggagalkan simpan; batas hari WIB diuji pada 15-12-2026 17:30 UTC
+    (tanggal kunjungan, folder foto, dan tanggal File Doctor menjadi
+    16-12-2026); transaksi gagal tidak meninggalkan file foto yatim.
+  - `tests/Feature/VisitAccessTest.php` (6) — akun APM ditolak di `/visit`,
+    `/visit/create`, `/titik`, `/rencana/baru`, detail; tamu diarahkan ke
+    login untuk route kunjungan dan rute (GET/POST); rute milik user lain
+    menolak detail, sekitar, lewati, mampir, dan selesai; item rute dari plan
+    lain tidak bisa dilewati; item non-`pending` tidak bisa dilewati;
+    kunjungan milik user lain tidak bisa dilihat/dibatalkan.
+- **Perbaikan penulisan foto:** file yang sudah tertulis ke disk sekarang
+  dihapus bila transaksi simpan kunjungan gagal (mis. penulisan File Doctor
+  error). `pushToFileDoctor()` dijadikan `protected` agar kegagalan itu bisa
+  diuji tanpa mengubah perilaku.
+- **Konfigurasi font watermark:** `visit_light.watermark_font` (env
+  `VISIT_LIGHT_WATERMARK_FONT`) ditambahkan; default tetap
+  `public/fonts/ARIALBD.TTF`, sehingga perilaku produksi tidak berubah.
+- **phpunit.xml** dimigrasikan ke skema PHPUnit 9.3 (tanpa peringatan
+  deprecated); pengaturan koneksi `mysql`/`apm` tidak berubah.
+- **CI lint** `.github/workflows/lint.yml`: PHP 7.3, `composer validate`,
+  `composer install`, `php -l` untuk `app/config/routes/tests`, dan
+  `php artisan view:cache`. Test fitur penuh belum dijalankan di CI karena
+  membutuhkan skema database `agenda_ao` dan `ppi_apm`; jalankan
+  `php vendor/bin/phpunit` di lokal/runner yang memiliki database tersebut.
+- **Tinjauan keamanan akses (tanpa perubahan kode):** `/akses` hanya
+  menerima token bertanda tangan HMAC dengan `BYPASS_LOGIN_KEY` dan username
+  di `BYPASS_LOGIN_USERS`; tanpa kunci, token selalu ditolak. SSO portal
+  memvalidasi tanda tangan, kode modul `VST`, `exp`/`iat`, dan nonce sekali
+  pakai. Login dibatasi `throttle:10,1`, SSO/bypass `30,1`, dan sesi
+  diregenerasi setelah login. Catatan: token bypass belum memakai nonce,
+  jadi masih bisa diputar ulang sampai `exp`; gunakan masa berlaku pendek
+  dan rotasi kunci bila perlu.
+
+**Verifikasi:** `php -l` file yang diubah lulus; `phpunit` penuh lulus
+**45 test / 341 assertion**; folder upload hanya berisi file pengguna asli
+setelah test (tearDown menghapus foto uji). CI lint belum dijalankan di
+GitHub pada sesi ini.
 
 ### Pembaruan UI/UX — 15 Desember 2026
 

@@ -75,6 +75,31 @@ Tampilan visual xlsx belum dibuka manual di Excel.
 setelah test (tearDown menghapus foto uji). CI lint belum dijalankan di
 GitHub pada sesi ini.
 
+### Rancangan integrasi APM — 16 Desember 2026
+
+Dokumen baru `docs/desain-integrasi-apm.md` v0.1 (status draf) merancang
+cara data kunjungan sampai ke modul APM. **Belum ada kode integrasi** dan
+tidak ada perubahan perilaku aplikasi.
+
+- Fakta yang dicatat: `vl_visits`/`vl_visit_photos` (Visit Light) tidak
+  identik dengan `sales_visits`/`sales_visit_photos` (APM); tidak ada kolom
+  idempotensi di APM; `user_id` berbeda domain; Visit Light saat ini hanya
+  membaca `users` APM.
+- Empat opsi dibandingkan: dual-write langsung (ditolak), **outbox + API
+  (disarankan)**, ekspor berkala (cadangan), dan satu database (ditolak).
+- Rancangan yang diusulkan: tabel `vl_visit_outbox` dengan `client_uuid`
+  unik, job pengirim, retry ber-backoff, status `pending/sending/sent/
+  failed/cancelled`, pemetaan medan `vl_visits → sales_visits`, foto
+  dikirim sebagai URL, serta event batal/koreksi.
+- Delapan pertanyaan terbuka dicatat untuk KB-08: arah integrasi, pemilik
+  data, pemetaan `users.id`, cakupan customer, foto, pembatalan/koreksi,
+  penanganan kegagalan, dan penahapan rilis.
+- Tidak ada kolom audit/idempotensi yang dibuat di kode sampai arah
+  integrasi disetujui.
+
+**Verifikasi:** dokumen ditinjau ulang; `phpunit` tetap **45 test / 341
+assertion**.
+
 ### Pembaruan UI/UX — 15 Desember 2026
 
 Perubahan view, sudah di-commit (15 Desember 2026):
